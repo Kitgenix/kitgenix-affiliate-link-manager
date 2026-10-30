@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Kitgenix Affiliate Link Manager 2.1.0\n"
+"Project-Id-Version: Kitgenix Affiliate Link Manager 2.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/kitgenix-affiliate-link-manager\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-13T09:27:42+00:00\n"
+"POT-Creation-Date: 2026-10-30T10:23:59+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: kitgenix-affiliate-link-manager\n"
@@ -26,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: kitgenix-affiliate-link-manager.php
-#: kitgenix-affiliate-link-manager.php:463
+#: kitgenix-affiliate-link-manager.php:468
 msgid "Manage affiliate short links, branded redirects, and click tracking from one WordPress dashboard."
 msgstr ""
 
@@ -34,10 +34,10 @@ msgstr ""
 #: kitgenix-affiliate-link-manager.php
 #: kitgenix-affiliate-link-manager.php:74
 #: kitgenix-affiliate-link-manager.php:75
-#: kitgenix-affiliate-link-manager.php:107
-#: kitgenix-affiliate-link-manager.php:117
-#: kitgenix-affiliate-link-manager.php:499
-#: kitgenix-affiliate-link-manager.php:503
+#: kitgenix-affiliate-link-manager.php:111
+#: kitgenix-affiliate-link-manager.php:122
+#: kitgenix-affiliate-link-manager.php:504
+#: kitgenix-affiliate-link-manager.php:508
 msgid "Kitgenix"
 msgstr ""
 
@@ -58,146 +58,207 @@ msgstr ""
 msgid "Warning: a Page already uses that slug. The redirect prefix may conflict with existing site URLs."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:92
+#: includes/admin/class-settings-ui.php:94
 msgid "A security token for this admin action was missing or did not verify."
 msgstr ""
 
 #. translators: %s: local schedule start timestamp.
-#: includes/admin/class-settings-ui.php:176
+#: includes/admin/class-settings-ui.php:178
 #, php-format
 msgid "Starts %s"
 msgstr ""
 
 #. translators: %s: local schedule expiry timestamp.
-#: includes/admin/class-settings-ui.php:184
+#: includes/admin/class-settings-ui.php:186
 #, php-format
 msgid "Expires %s"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:190
+#: includes/admin/class-settings-ui.php:192
 msgid "Fallback URL enabled"
 msgstr ""
 
 #. translators: 1: rotation mode, 2: number of destinations.
-#: includes/admin/class-settings-ui.php:196
+#: includes/admin/class-settings-ui.php:198
 #, php-format
 msgid "%1$s rotation across %2$d destinations"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:197
+#: includes/admin/class-settings-ui.php:199
 msgid "Random"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:197
+#: includes/admin/class-settings-ui.php:199
 msgid "Sequential"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:237
+#: includes/admin/class-settings-ui.php:239
 msgid "No clicks recorded in the last 14 days."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:268
+#: includes/admin/class-settings-ui.php:270
 msgid "Last 7 days"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:270
-#: includes/admin/class-settings-ui.php:275
+#: includes/admin/class-settings-ui.php:272
+#: includes/admin/class-settings-ui.php:277
 msgid "Clicks across all published links"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:273
+#: includes/admin/class-settings-ui.php:275
 msgid "Last 30 days"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:283
+#: includes/admin/class-settings-ui.php:285
 msgid "Analytics Snapshot"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:284
+#: includes/admin/class-settings-ui.php:286
 msgid "Daily click trends, top sources, and top referrers across all published affiliate links."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:304
-#: includes/admin/class-settings-ui.php:362
+#: includes/admin/class-settings-ui.php:306
+#: includes/admin/class-settings-ui.php:364
 msgid "Timeline"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:310
-#: includes/admin/class-settings-ui.php:365
+#: includes/admin/class-settings-ui.php:312
+#: includes/admin/class-settings-ui.php:367
 msgid "Top sources"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:312
-#: includes/admin/class-settings-ui.php:366
+#: includes/admin/class-settings-ui.php:314
+#: includes/admin/class-settings-ui.php:368
 msgid "No source data yet."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:316
-#: includes/admin/class-settings-ui.php:368
+#: includes/admin/class-settings-ui.php:318
+#: includes/admin/class-settings-ui.php:370
 msgid "Top referrers"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:318
-#: includes/admin/class-settings-ui.php:369
+#: includes/admin/class-settings-ui.php:320
+#: includes/admin/class-settings-ui.php:371
 msgid "No referrer data yet."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:322
-#: includes/admin/class-settings-ui.php:371
+#: includes/admin/class-settings-ui.php:324
+#: includes/admin/class-settings-ui.php:373
 msgid "Top placements"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:324
-#: includes/admin/class-settings-ui.php:372
+#: includes/admin/class-settings-ui.php:326
+#: includes/admin/class-settings-ui.php:374
 msgid "No placement data yet."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:343
+#: includes/admin/class-settings-ui.php:345
 msgid "Link Analytics"
 msgstr ""
 
 #. translators: 1: clicks in the last 7 days, 2: clicks in the last 30 days.
-#: includes/admin/class-settings-ui.php:348
+#: includes/admin/class-settings-ui.php:350
 #, php-format
 msgid "Last 7 days: %1$s clicks | Last 30 days: %2$s clicks"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:387
-#: includes/admin/class-settings-ui.php:710
-#: kitgenix-affiliate-link-manager.php:459
+#: includes/admin/class-settings-ui.php:389
+#: includes/admin/class-settings-ui.php:810
+#: kitgenix-affiliate-link-manager.php:464
 msgid "Affiliate Link Manager"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:388
+#: includes/admin/class-settings-ui.php:390
 #: includes/core/class-affiliate-link-post-type.php:51
 #: includes/core/class-affiliate-link-post-type.php:61
 msgid "Affiliate Links"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:438
-#: includes/admin/class-settings-ui.php:662
+#: includes/admin/class-settings-ui.php:440
+#: includes/admin/class-settings-ui.php:762
 msgid "Dismiss"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:448
-msgid "Link saved."
+#: includes/admin/class-settings-ui.php:456
+msgid "Destination History"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:454
-msgid "Link deleted."
-msgstr ""
-
-#: includes/admin/class-settings-ui.php:460
-msgid "Link duplicated."
+#: includes/admin/class-settings-ui.php:457
+msgid "Who changed this link's destination and when. Restore an earlier address if a change needs undoing."
 msgstr ""
 
 #: includes/admin/class-settings-ui.php:466
+msgid "No destination changes recorded yet. Changes are tracked from now on, including the next time this link's destination is updated."
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:472
+msgid "When"
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:473
+msgid "Changed by"
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:474
+msgid "Change"
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:475
+#: includes/admin/class-settings-ui.php:1630
+msgid "Actions"
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:480
+#: includes/admin/class-settings-ui.php:2938
+#: includes/core/class-event-log.php:156
+msgid "Unknown time"
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:485
+msgid "Link created with"
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:490
+msgid "changed to"
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:512
+msgid "Restore original"
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:513
+msgid "Restore previous"
+msgstr ""
+
+#. translators: %s: destination URL that will be restored.
+#: includes/admin/class-settings-ui.php:516
+#, php-format
+msgid "Change this link's destination back to %s?"
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:542
+msgid "Link saved."
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:548
+msgid "Destination restored."
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:554
+msgid "Link deleted."
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:560
+msgid "Link duplicated."
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:566
 #: includes/core/class-cli-command.php:377
 msgid "Click count reset."
 msgstr ""
 
 #. translators: %d: number of affiliate links deleted by the bulk action.
-#: includes/admin/class-settings-ui.php:473
+#: includes/admin/class-settings-ui.php:573
 #, php-format
 msgid "%d link deleted."
 msgid_plural "%d links deleted."
@@ -205,7 +266,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of affiliate link click counts reset by the bulk action.
-#: includes/admin/class-settings-ui.php:481
+#: includes/admin/class-settings-ui.php:581
 #, php-format
 msgid "%d click count reset."
 msgid_plural "%d click counts reset."
@@ -213,7 +274,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of affiliate links enabled by the bulk action.
-#: includes/admin/class-settings-ui.php:489
+#: includes/admin/class-settings-ui.php:589
 #, php-format
 msgid "%d link enabled."
 msgid_plural "%d links enabled."
@@ -221,7 +282,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of affiliate links disabled by the bulk action.
-#: includes/admin/class-settings-ui.php:496
+#: includes/admin/class-settings-ui.php:596
 #, php-format
 msgid "%d link disabled."
 msgid_plural "%d links disabled."
@@ -229,7 +290,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of affiliate links moved into a group by the bulk action.
-#: includes/admin/class-settings-ui.php:503
+#: includes/admin/class-settings-ui.php:603
 #, php-format
 msgid "%d link moved to the group."
 msgid_plural "%d links moved to the group."
@@ -237,7 +298,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of affiliate links tagged by the bulk action.
-#: includes/admin/class-settings-ui.php:510
+#: includes/admin/class-settings-ui.php:610
 #, php-format
 msgid "%d link tagged."
 msgid_plural "%d links tagged."
@@ -245,19 +306,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of affiliate links health-checked by the bulk action.
-#: includes/admin/class-settings-ui.php:517
+#: includes/admin/class-settings-ui.php:617
 #, php-format
 msgid "%d link checked."
 msgid_plural "%d links checked."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/admin/class-settings-ui.php:522
+#: includes/admin/class-settings-ui.php:622
 msgid "Destination health check complete."
 msgstr ""
 
 #. translators: %d: number of links checked.
-#: includes/admin/class-settings-ui.php:529
+#: includes/admin/class-settings-ui.php:629
 #, php-format
 msgid "Health check complete for %d link."
 msgid_plural "Health check complete for %d links."
@@ -265,23 +326,23 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: created count, 2: updated count, 3: failed count.
-#: includes/admin/class-settings-ui.php:545
+#: includes/admin/class-settings-ui.php:645
 #, php-format
 msgid "Import finished: %1$d created, %2$d updated, %3$d failed."
 msgstr ""
 
 #. translators: %d: number of rows skipped because the file exceeded the per-import row limit.
-#: includes/admin/class-settings-ui.php:553
+#: includes/admin/class-settings-ui.php:653
 #, php-format
 msgid "%d additional row(s) were not processed because the file exceeded the per-import limit – split the file and import the rest separately."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:582
+#: includes/admin/class-settings-ui.php:682
 msgid "Destination health checks are queued. The first automated results will appear here shortly."
 msgstr ""
 
 #. translators: %d: broken affiliate destination count.
-#: includes/admin/class-settings-ui.php:594
+#: includes/admin/class-settings-ui.php:694
 #, php-format
 msgid "%d link has broken destinations."
 msgid_plural "%d links have broken destinations."
@@ -289,7 +350,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: redirecting affiliate destination count.
-#: includes/admin/class-settings-ui.php:601
+#: includes/admin/class-settings-ui.php:701
 #, php-format
 msgid "%d link has redirecting destinations."
 msgid_plural "%d links have redirecting destinations."
@@ -297,7 +358,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: link count still waiting for health results.
-#: includes/admin/class-settings-ui.php:608
+#: includes/admin/class-settings-ui.php:708
 #, php-format
 msgid "%d link is still waiting for its first health check."
 msgid_plural "%d links are still waiting for their first health check."
@@ -306,980 +367,979 @@ msgstr[1] ""
 
 #. translators: %s: local date and time of last health summary refresh.
 #. translators: %s: local date and time of the latest destination health check.
-#: includes/admin/class-settings-ui.php:653
-#: includes/admin/class-settings-ui.php:1657
+#: includes/admin/class-settings-ui.php:753
+#: includes/admin/class-settings-ui.php:1758
 #, php-format
 msgid "Last checked %s."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:657
-#: includes/admin/class-settings-ui.php:1194
+#: includes/admin/class-settings-ui.php:757
+#: includes/admin/class-settings-ui.php:1295
 msgid "Run health check now"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:668
-#: kitgenix-affiliate-link-manager.php:383
+#: includes/admin/class-settings-ui.php:768
+#: kitgenix-affiliate-link-manager.php:388
 msgid "Sorry, you are not allowed to access this page."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:716
+#: includes/admin/class-settings-ui.php:816
 msgid "Links"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:717
-#: kitgenix-affiliate-link-manager.php:885
+#: includes/admin/class-settings-ui.php:817
+#: kitgenix-affiliate-link-manager.php:892
 msgid "Settings"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:718
+#: includes/admin/class-settings-ui.php:818
 msgid "Log"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:719
+#: includes/admin/class-settings-ui.php:819
 msgid "Support"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:724
-#: includes/admin/class-settings-ui.php:727
+#: includes/admin/class-settings-ui.php:824
+#: includes/admin/class-settings-ui.php:827
 msgid "Search settings"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:727
+#: includes/admin/class-settings-ui.php:827
 msgid "Search settings…"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:729
+#: includes/admin/class-settings-ui.php:829
 msgid "Clear search"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:732
+#: includes/admin/class-settings-ui.php:832
 msgid "Toggle color theme"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:736
+#: includes/admin/class-settings-ui.php:836
 msgid "Kitgenix Hub"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:737
+#: includes/admin/class-settings-ui.php:837
 msgid "Toggle navigation"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:768
+#: includes/admin/class-settings-ui.php:868
 msgid "Help and links"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:771
+#: includes/admin/class-settings-ui.php:871
 msgid "Need Help?"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:772
+#: includes/admin/class-settings-ui.php:872
 msgid "Open the documentation for setup guidance or send us a support request if you need help configuring the plugin."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:774
+#: includes/admin/class-settings-ui.php:874
 msgid "Documentation"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:775
+#: includes/admin/class-settings-ui.php:875
 msgid "Request Support"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:776
-#: kitgenix-affiliate-link-manager.php:650
+#: includes/admin/class-settings-ui.php:876
+#: kitgenix-affiliate-link-manager.php:655
 msgid "Request a Feature"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:781
+#: includes/admin/class-settings-ui.php:881
 msgid "Visit Our Official Facebook Group"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:782
+#: includes/admin/class-settings-ui.php:882
 msgid "Join the Kitgenix community to ask questions, share feedback, and keep up with product updates."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:784
+#: includes/admin/class-settings-ui.php:884
 msgid "Join Group"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:789
+#: includes/admin/class-settings-ui.php:889
 msgid "Follow Us"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:790
+#: includes/admin/class-settings-ui.php:890
 msgid "Keep up with new releases, tutorials, and product news across our channels."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:812
-#: includes/admin/class-settings-ui.php:849
+#: includes/admin/class-settings-ui.php:912
+#: includes/admin/class-settings-ui.php:949
 msgid "Import Links"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:813
+#: includes/admin/class-settings-ui.php:913
 msgid "Bulk-create or update links from a CSV or JSON file using the same columns as CSV export."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:829
+#: includes/admin/class-settings-ui.php:929
 msgid "File"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:830
+#: includes/admin/class-settings-ui.php:930
 msgid "Accepts .csv or .json files, including files exported from this plugin, the REST API, or WP-CLI."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:836
+#: includes/admin/class-settings-ui.php:936
 msgid "Match existing links by"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:837
+#: includes/admin/class-settings-ui.php:937
 msgid "Controls whether a matching row updates an existing link or always creates a new one."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:840
+#: includes/admin/class-settings-ui.php:940
 msgid "Slug (recommended)"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:841
+#: includes/admin/class-settings-ui.php:941
 msgid "ID"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:842
+#: includes/admin/class-settings-ui.php:942
 msgid "Always create new"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:963
-#: includes/admin/class-settings-ui.php:1776
+#: includes/admin/class-settings-ui.php:1063
+#: includes/admin/class-settings-ui.php:1878
 msgid "Edit Link"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:963
-#: includes/admin/class-settings-ui.php:1115
+#: includes/admin/class-settings-ui.php:1063
+#: includes/admin/class-settings-ui.php:1215
 msgid "Add Link"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:990
-#: includes/admin/class-settings-ui.php:1525
-#: includes/admin/class-settings-ui.php:1786
+#: includes/admin/class-settings-ui.php:1090
+#: includes/admin/class-settings-ui.php:1626
+#: includes/admin/class-settings-ui.php:1888
 msgid "Name"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:995
-#: includes/admin/class-settings-ui.php:1791
+#: includes/admin/class-settings-ui.php:1095
+#: includes/admin/class-settings-ui.php:1893
 msgid "Slug"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:996
-#: includes/admin/class-settings-ui.php:1792
+#: includes/admin/class-settings-ui.php:1096
+#: includes/admin/class-settings-ui.php:1894
 msgid "Leave blank to auto-generate. You can change it later."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:999
-#: includes/admin/class-settings-ui.php:1795
+#: includes/admin/class-settings-ui.php:1099
+#: includes/admin/class-settings-ui.php:1897
 msgid "Auto-generated from name"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1003
-#: includes/admin/class-settings-ui.php:1799
+#: includes/admin/class-settings-ui.php:1103
+#: includes/admin/class-settings-ui.php:1901
 msgid "Destination URL"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1008
-#: includes/admin/class-settings-ui.php:1804
+#: includes/admin/class-settings-ui.php:1108
+#: includes/admin/class-settings-ui.php:1906
 msgid "Start date and time"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1009
+#: includes/admin/class-settings-ui.php:1109
 msgid "Leave blank to make the link active immediately. Times use the site timezone."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1015
-#: includes/admin/class-settings-ui.php:1809
+#: includes/admin/class-settings-ui.php:1115
+#: includes/admin/class-settings-ui.php:1911
 msgid "Expiry date and time"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1016
+#: includes/admin/class-settings-ui.php:1116
 msgid "Leave blank to keep the active destination live until you change it."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1022
-#: includes/admin/class-settings-ui.php:1814
+#: includes/admin/class-settings-ui.php:1122
+#: includes/admin/class-settings-ui.php:1916
 msgid "Fallback URL"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1023
+#: includes/admin/class-settings-ui.php:1123
 msgid "Optional. When the link is scheduled but not live yet, or after it expires, visitors are redirected here instead of seeing a 404."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1029
-#: includes/admin/class-settings-ui.php:1819
+#: includes/admin/class-settings-ui.php:1129
+#: includes/admin/class-settings-ui.php:1921
 msgid "Rotation mode"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1030
+#: includes/admin/class-settings-ui.php:1130
 msgid "Rotation uses the primary destination plus any additional destinations below while the link is active."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1033
-#: includes/admin/class-settings-ui.php:1821
+#: includes/admin/class-settings-ui.php:1133
+#: includes/admin/class-settings-ui.php:1923
 msgid "No rotation"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1034
-#: includes/admin/class-settings-ui.php:1822
+#: includes/admin/class-settings-ui.php:1134
+#: includes/admin/class-settings-ui.php:1924
 msgid "Sequential rotation"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1035
-#: includes/admin/class-settings-ui.php:1823
+#: includes/admin/class-settings-ui.php:1135
+#: includes/admin/class-settings-ui.php:1925
 msgid "Random rotation"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1040
-#: includes/admin/class-settings-ui.php:1828
+#: includes/admin/class-settings-ui.php:1140
+#: includes/admin/class-settings-ui.php:1930
 msgid "Additional rotation destinations"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1041
+#: includes/admin/class-settings-ui.php:1141
 msgid "Add one URL per line. The primary destination stays in the rotation pool automatically."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1043
+#: includes/admin/class-settings-ui.php:1143
 msgid ""
 "https://example.com/offer-a\n"
 "https://example.com/offer-b"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1047
-#: includes/admin/class-settings-ui.php:1833
+#: includes/admin/class-settings-ui.php:1147
+#: includes/admin/class-settings-ui.php:1935
 msgid "Link group"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1048
+#: includes/admin/class-settings-ui.php:1148
 msgid "Assign one primary group so larger link libraries can be split into reusable campaign views."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1050
-#: includes/admin/class-settings-ui.php:1834
+#: includes/admin/class-settings-ui.php:1150
+#: includes/admin/class-settings-ui.php:1936
 msgid "Example: Summer Campaigns"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1054
-#: includes/admin/class-settings-ui.php:1838
+#: includes/admin/class-settings-ui.php:1154
+#: includes/admin/class-settings-ui.php:1940
 msgid "Tags"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1055
+#: includes/admin/class-settings-ui.php:1155
 msgid "Separate tags with commas to label vendors, traffic sources, or campaign types."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1057
-#: includes/admin/class-settings-ui.php:1839
+#: includes/admin/class-settings-ui.php:1157
+#: includes/admin/class-settings-ui.php:1941
 msgid "Example: email, q3, review-post"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1061
-#: includes/admin/class-settings-ui.php:1843
+#: includes/admin/class-settings-ui.php:1161
+#: includes/admin/class-settings-ui.php:1945
 msgid "Campaign note"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1062
+#: includes/admin/class-settings-ui.php:1162
 msgid "Store quick context for the link, such as placement, partner terms, or campaign reminders."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1080
-#: includes/admin/class-settings-ui.php:1848
+#: includes/admin/class-settings-ui.php:1180
+#: includes/admin/class-settings-ui.php:1950
 msgid "Link rel"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1081
-#: includes/admin/class-settings-ui.php:1849
+#: includes/admin/class-settings-ui.php:1181
+#: includes/admin/class-settings-ui.php:1951
 msgid "Use sponsored/nofollow for affiliate links to follow search engine guidelines."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1084
-#: includes/admin/class-settings-ui.php:1852
+#: includes/admin/class-settings-ui.php:1184
+#: includes/admin/class-settings-ui.php:1954
 msgid "nofollow"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1085
-#: includes/admin/class-settings-ui.php:1853
+#: includes/admin/class-settings-ui.php:1185
+#: includes/admin/class-settings-ui.php:1955
 msgid "sponsored"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1086
-#: includes/admin/class-settings-ui.php:1854
+#: includes/admin/class-settings-ui.php:1186
+#: includes/admin/class-settings-ui.php:1956
 msgid "nofollow sponsored"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1091
-#: includes/admin/class-settings-ui.php:1859
+#: includes/admin/class-settings-ui.php:1191
+#: includes/admin/class-settings-ui.php:1961
 msgid "Enabled"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1092
+#: includes/admin/class-settings-ui.php:1192
 msgid "Disable to temporarily stop redirects without deleting the link (disabled links return 404)."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1098
-#: includes/admin/class-settings-ui.php:1864
+#: includes/admin/class-settings-ui.php:1198
+#: includes/admin/class-settings-ui.php:1966
 msgid "This link is active and will redirect"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1105
-#: includes/admin/class-settings-ui.php:1870
+#: includes/admin/class-settings-ui.php:1205
+#: includes/admin/class-settings-ui.php:1972
 msgid "Click count"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1106
+#: includes/admin/class-settings-ui.php:1206
 msgid "Set an exact starting total, e.g. when migrating from another shortlink tool. Use Reset clicks instead to zero it out."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1115
+#: includes/admin/class-settings-ui.php:1215
 msgid "Update Link"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1117
-#: includes/admin/class-settings-ui.php:1880
+#: includes/admin/class-settings-ui.php:1217
+#: includes/admin/class-settings-ui.php:1982
 msgid "Cancel"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1155
+#: includes/admin/class-settings-ui.php:1256
 msgid "Campaign views"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1157
+#: includes/admin/class-settings-ui.php:1258
 msgid "All links"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1173
-#: includes/admin/class-settings-ui.php:1214
+#: includes/admin/class-settings-ui.php:1274
+#: includes/admin/class-settings-ui.php:1315
 msgid "Ungrouped"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1190
+#: includes/admin/class-settings-ui.php:1291
 msgid "All Links"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1191
+#: includes/admin/class-settings-ui.php:1292
 msgid "Search, filter, and review links by campaign group, tags, notes, and recent analytics context."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1207
+#: includes/admin/class-settings-ui.php:1308
 msgid "Search links"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1208
+#: includes/admin/class-settings-ui.php:1309
 msgid "Search links, groups, tags, or notes..."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1211
+#: includes/admin/class-settings-ui.php:1312
 msgid "Filter by group"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1213
+#: includes/admin/class-settings-ui.php:1314
 msgid "All groups"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1225
+#: includes/admin/class-settings-ui.php:1326
 msgid "Filter by tag"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1227
+#: includes/admin/class-settings-ui.php:1328
 msgid "All tags"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1245
+#: includes/admin/class-settings-ui.php:1346
 msgid "Filter"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1247
+#: includes/admin/class-settings-ui.php:1348
 msgid "Clear"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1423
+#: includes/admin/class-settings-ui.php:1524
 msgid "No links match the current campaign filters."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1424
+#: includes/admin/class-settings-ui.php:1525
 msgid "No links yet. Add your first one on the left."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1504
+#: includes/admin/class-settings-ui.php:1605
 msgid "Select bulk action"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1506
+#: includes/admin/class-settings-ui.php:1607
 msgid "Bulk actions"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1507
+#: includes/admin/class-settings-ui.php:1608
 msgid "Enable"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1508
+#: includes/admin/class-settings-ui.php:1609
 msgid "Disable"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1509
+#: includes/admin/class-settings-ui.php:1610
 msgid "Group name…"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1509
+#: includes/admin/class-settings-ui.php:1610
 msgid "Set group…"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1510
+#: includes/admin/class-settings-ui.php:1611
 msgid "Tags, comma separated…"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1510
+#: includes/admin/class-settings-ui.php:1611
 msgid "Add tags…"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1511
+#: includes/admin/class-settings-ui.php:1612
 msgid "Check destination health now"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1512
-#: includes/admin/class-settings-ui.php:1701
+#: includes/admin/class-settings-ui.php:1613
+#: includes/admin/class-settings-ui.php:1803
 msgid "Reset clicks"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1513
+#: includes/admin/class-settings-ui.php:1614
 msgid "Export CSV"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1514
-#: includes/admin/class-settings-ui.php:1702
-#: includes/admin/class-settings-ui.php:1881
+#: includes/admin/class-settings-ui.php:1615
+#: includes/admin/class-settings-ui.php:1804
+#: includes/admin/class-settings-ui.php:1983
 msgid "Delete"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1516
+#: includes/admin/class-settings-ui.php:1617
 msgid "Bulk action value"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1518
+#: includes/admin/class-settings-ui.php:1619
 msgid "Apply"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1524
+#: includes/admin/class-settings-ui.php:1625
 msgid "Select all links"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1526
+#: includes/admin/class-settings-ui.php:1627
 msgid "Destination"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1527
+#: includes/admin/class-settings-ui.php:1628
 msgid "Short URL"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1528
+#: includes/admin/class-settings-ui.php:1629
 msgid "Clicks"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1529
-msgid "Actions"
-msgstr ""
-
-#: includes/admin/class-settings-ui.php:1641
+#: includes/admin/class-settings-ui.php:1742
 msgid "Scheduled"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1643
+#: includes/admin/class-settings-ui.php:1744
 msgid "Expired"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1646
+#: includes/admin/class-settings-ui.php:1747
 msgid "Health Alert"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1648
+#: includes/admin/class-settings-ui.php:1749
 msgid "Health Warning"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1662
+#: includes/admin/class-settings-ui.php:1763
 msgid "Health check pending."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1668
+#: includes/admin/class-settings-ui.php:1769
 msgid "(Disabled)"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1676
+#: includes/admin/class-settings-ui.php:1777
 msgid "Copy"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1676
+#: includes/admin/class-settings-ui.php:1777
 msgid "Copied"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1698
+#: includes/admin/class-settings-ui.php:1799
 msgid "Edit"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1699
+#: includes/admin/class-settings-ui.php:1800
+msgid "History"
+msgstr ""
+
+#: includes/admin/class-settings-ui.php:1801
+#: includes/core/class-link-history.php:188
 msgid "Duplicate"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1700
+#: includes/admin/class-settings-ui.php:1802
 msgid "Check now"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1701
+#: includes/admin/class-settings-ui.php:1803
 msgid "Reset click count to 0?"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1702
+#: includes/admin/class-settings-ui.php:1804
 msgid "Move this link to the Trash?"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1736
+#: includes/admin/class-settings-ui.php:1838
 msgid "&laquo;"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1737
+#: includes/admin/class-settings-ui.php:1839
 msgid "&raquo;"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1777
+#: includes/admin/class-settings-ui.php:1879
 msgid "Close"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1781
+#: includes/admin/class-settings-ui.php:1883
 msgid "Edit affiliate link details."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1871
+#: includes/admin/class-settings-ui.php:1973
 msgid "Set an exact starting total, e.g. when migrating from another shortlink tool."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1883
+#: includes/admin/class-settings-ui.php:1985
 msgid "Save Changes"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1924
+#: includes/admin/class-settings-ui.php:2026
 msgid "Redirect Settings"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1925
+#: includes/admin/class-settings-ui.php:2027
 msgid "Control the short link prefix, redirect type, list size, and uninstall behaviour."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1937
+#: includes/admin/class-settings-ui.php:2039
 msgid "Link prefix"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1938
+#: includes/admin/class-settings-ui.php:2040
 msgid "Example: go → https://example.com/go/my-link"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1944
+#: includes/admin/class-settings-ui.php:2046
 msgid "Redirect type"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1946
+#: includes/admin/class-settings-ui.php:2048
 msgid "307 (Temporary – recommended)"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1947
+#: includes/admin/class-settings-ui.php:2049
 msgid "302 (Temporary)"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1948
+#: includes/admin/class-settings-ui.php:2050
 msgid "301 (Permanent)"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1953
+#: includes/admin/class-settings-ui.php:2055
 msgid "Links per page"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1954
+#: includes/admin/class-settings-ui.php:2056
 msgid "Controls how many links are shown per page in the Links tab (10–200)."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1960
+#: includes/admin/class-settings-ui.php:2062
 msgid "Health check frequency"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1961
+#: includes/admin/class-settings-ui.php:2063
 msgid "How often the automated destination health check cron runs."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1964
+#: includes/admin/class-settings-ui.php:2066
 msgid "Every 30 minutes"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1965
+#: includes/admin/class-settings-ui.php:2067
 msgid "Hourly (recommended)"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1966
+#: includes/admin/class-settings-ui.php:2068
 msgid "Twice daily"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1967
+#: includes/admin/class-settings-ui.php:2069
 msgid "Daily"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1972
+#: includes/admin/class-settings-ui.php:2074
 msgid "Health check timeout"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1973
+#: includes/admin/class-settings-ui.php:2075
 msgid "Seconds to wait for a destination to respond before treating it as unreachable. Raise this if you have slow merchant sites."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1979
+#: includes/admin/class-settings-ui.php:2081
 msgid "Data removal"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1980
+#: includes/admin/class-settings-ui.php:2082
 msgid "By default, uninstall keeps your links/click data. Enable this only if you want a clean uninstall."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1986
+#: includes/admin/class-settings-ui.php:2088
 msgid "Delete all affiliate links and click data when the plugin is uninstalled"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:1994
+#: includes/admin/class-settings-ui.php:2096
 msgid "Save Settings"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2007
+#: includes/admin/class-settings-ui.php:2109
 msgid "Copy plugin link:"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2013
+#: includes/admin/class-settings-ui.php:2115
 msgid "Support Kitgenix"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2014
+#: includes/admin/class-settings-ui.php:2116
 msgid "Help us keep building"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2015
+#: includes/admin/class-settings-ui.php:2117
 msgid "Affiliate Link Manager cloaks your affiliate URLs into clean, branded short links, tracks every click, and checks destinations on a schedule so broken redirects get caught before they cost you a sale. Keeping that running smoothly is unpaid work between WordPress and plugin updates, and a donation is what keeps it worth doing."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2018
+#: includes/admin/class-settings-ui.php:2120
 msgid "Donate with PayPal"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2022
+#: includes/admin/class-settings-ui.php:2124
 msgid "Donations are entirely optional. Kitgenix plugins keep working whether you donate or not."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2029
+#: includes/admin/class-settings-ui.php:2131
 msgid "Leave a review"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2033
+#: includes/admin/class-settings-ui.php:2135
 msgid "Read the docs"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2037
+#: includes/admin/class-settings-ui.php:2139
 msgid "Copy plugin link"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2047
-#: includes/admin/class-settings-ui.php:2133
-#: includes/admin/class-settings-ui.php:2179
-#: includes/admin/class-settings-ui.php:2255
-#: includes/admin/class-settings-ui.php:2301
-#: includes/admin/class-settings-ui.php:2484
-#: includes/admin/class-settings-ui.php:2533
-#: includes/admin/class-settings-ui.php:2627
+#: includes/admin/class-settings-ui.php:2149
+#: includes/admin/class-settings-ui.php:2235
+#: includes/admin/class-settings-ui.php:2281
+#: includes/admin/class-settings-ui.php:2357
+#: includes/admin/class-settings-ui.php:2403
+#: includes/admin/class-settings-ui.php:2457
+#: includes/admin/class-settings-ui.php:2640
+#: includes/admin/class-settings-ui.php:2689
+#: includes/admin/class-settings-ui.php:2783
 msgid "Forbidden"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2056
-#: includes/admin/class-settings-ui.php:2060
-#: includes/admin/class-settings-ui.php:2140
-#: includes/admin/class-settings-ui.php:2144
-#: includes/admin/class-settings-ui.php:2186
-#: includes/admin/class-settings-ui.php:2190
-#: includes/admin/class-settings-ui.php:2262
-#: includes/admin/class-settings-ui.php:2266
-#: includes/admin/class-settings-ui.php:2309
-#: includes/admin/class-settings-ui.php:2313
-#: includes/admin/class-settings-ui.php:2491
-#: includes/admin/class-settings-ui.php:2495
-#: includes/admin/class-settings-ui.php:2540
-#: includes/admin/class-settings-ui.php:2544
-#: includes/admin/class-settings-ui.php:2635
-#: includes/admin/class-settings-ui.php:2639
+#: includes/admin/class-settings-ui.php:2158
+#: includes/admin/class-settings-ui.php:2162
+#: includes/admin/class-settings-ui.php:2242
+#: includes/admin/class-settings-ui.php:2246
+#: includes/admin/class-settings-ui.php:2288
+#: includes/admin/class-settings-ui.php:2292
+#: includes/admin/class-settings-ui.php:2364
+#: includes/admin/class-settings-ui.php:2368
+#: includes/admin/class-settings-ui.php:2410
+#: includes/admin/class-settings-ui.php:2414
+#: includes/admin/class-settings-ui.php:2465
+#: includes/admin/class-settings-ui.php:2469
+#: includes/admin/class-settings-ui.php:2647
+#: includes/admin/class-settings-ui.php:2651
+#: includes/admin/class-settings-ui.php:2696
+#: includes/admin/class-settings-ui.php:2700
+#: includes/admin/class-settings-ui.php:2791
+#: includes/admin/class-settings-ui.php:2795
 msgid "Invalid nonce"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2196
+#: includes/admin/class-settings-ui.php:2298
 msgid "Invalid link."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2352
+#: includes/admin/class-settings-ui.php:2508
 msgid "Please select a bulk action."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2359
+#: includes/admin/class-settings-ui.php:2515
 msgid "Please select at least one link."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2367
+#: includes/admin/class-settings-ui.php:2523
 msgid "Please enter a group name."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2368
+#: includes/admin/class-settings-ui.php:2524
 msgid "Please enter at least one tag."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2379
-#: includes/admin/class-settings-ui.php:2389
-#: includes/admin/class-settings-ui.php:2473
+#: includes/admin/class-settings-ui.php:2535
+#: includes/admin/class-settings-ui.php:2545
+#: includes/admin/class-settings-ui.php:2629
 msgid "No changes were made."
 msgstr ""
 
 #. translators: %d: number of links checked.
-#: includes/admin/class-settings-ui.php:2554
+#: includes/admin/class-settings-ui.php:2710
 #, php-format
 msgid "An admin manually ran destination health checks for %d links."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2652
+#: includes/admin/class-settings-ui.php:2808
 msgid "Please choose a CSV or JSON file to import."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2657
+#: includes/admin/class-settings-ui.php:2813
 msgid "The uploaded file could not be read."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2667
+#: includes/admin/class-settings-ui.php:2823
 msgid "Please upload a .csv or .json file."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2673
+#: includes/admin/class-settings-ui.php:2829
 msgid "No rows were found in the uploaded file."
 msgstr ""
 
 #. translators: 1: created count, 2: updated count, 3: failed count.
-#: includes/admin/class-settings-ui.php:2684
+#: includes/admin/class-settings-ui.php:2840
 #, php-format
 msgid "Admin UI import finished: %1$d created, %2$d updated, %3$d failed."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2712
+#: includes/admin/class-settings-ui.php:2868
 msgid "Event log cleared."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2716
+#: includes/admin/class-settings-ui.php:2872
 msgid "Log auto-delete setting saved."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2730
+#: includes/admin/class-settings-ui.php:2886
 msgid "Activity Log"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2731
+#: includes/admin/class-settings-ui.php:2887
 msgid "A record of recent plugin events. Entries show the timestamp, context, outcome, and a plain-English note. IP addresses and sensitive data are never stored here."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2734
+#: includes/admin/class-settings-ui.php:2890
 msgid "Clear all log entries?"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2734
+#: includes/admin/class-settings-ui.php:2890
 msgid "Clear log"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2741
+#: includes/admin/class-settings-ui.php:2897
 msgid "Auto-delete logs after"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2742
+#: includes/admin/class-settings-ui.php:2898
 msgid "Log entries older than the selected period are removed automatically."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2751
+#: includes/admin/class-settings-ui.php:2907
 msgid "7 days"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2752
+#: includes/admin/class-settings-ui.php:2908
 msgid "14 days"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2753
+#: includes/admin/class-settings-ui.php:2909
 msgid "30 days"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2755
+#: includes/admin/class-settings-ui.php:2911
 msgid "Save"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2763
+#: includes/admin/class-settings-ui.php:2919
 msgid "No events logged yet"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2764
+#: includes/admin/class-settings-ui.php:2920
 msgid "Activity will appear here as it happens."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2769
+#: includes/admin/class-settings-ui.php:2925
 msgid "Search log…"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2774
+#: includes/admin/class-settings-ui.php:2930
 msgid "Time"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2775
+#: includes/admin/class-settings-ui.php:2931
 msgid "Context"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2776
+#: includes/admin/class-settings-ui.php:2932
 msgid "Outcome"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2777
+#: includes/admin/class-settings-ui.php:2933
 msgid "Note"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2782
-#: includes/core/class-event-log.php:156
-msgid "Unknown time"
-msgstr ""
-
-#: includes/admin/class-settings-ui.php:2806
+#: includes/admin/class-settings-ui.php:2962
 msgid "No matching log entries"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2823
+#: includes/admin/class-settings-ui.php:2979
 #: includes/core/class-event-log.php:179
 msgid "Plugin settings were changed by an admin."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2823
+#: includes/admin/class-settings-ui.php:2979
 #: includes/core/class-event-log.php:180
 msgid "None – informational only."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2824
+#: includes/admin/class-settings-ui.php:2980
 msgid "A security token on an admin action (save, delete, duplicate, etc.) was missing or stale. Most common on a cached admin page or a form left open a long time."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2824
+#: includes/admin/class-settings-ui.php:2980
 msgid "Usually not a problem – NOT necessarily an attack. If it repeats for one user, ask them to refresh the page before retrying."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2825
+#: includes/admin/class-settings-ui.php:2981
 msgid "A link's destination responded successfully during the hourly health check."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2825
-#: includes/core/class-event-log.php:194
+#: includes/admin/class-settings-ui.php:2981
+#: includes/core/class-event-log.php:200
 msgid "None."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2826
+#: includes/admin/class-settings-ui.php:2982
 msgid "A link's destination is reachable but responded via one or more redirects before loading."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2826
-#: includes/core/class-event-log.php:199
+#: includes/admin/class-settings-ui.php:2982
+#: includes/core/class-event-log.php:205
 msgid "Optional: point the link directly at the final destination URL to skip the redirect hop."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2827
+#: includes/admin/class-settings-ui.php:2983
 msgid "A link's destination returned a real error response (e.g. 404/410) or actively refused the connection."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2827
-#: includes/core/class-event-log.php:204
+#: includes/admin/class-settings-ui.php:2983
+#: includes/core/class-event-log.php:210
 msgid "Update or remove the destination URL – the merchant likely moved, removed, or renamed the page."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2828
+#: includes/admin/class-settings-ui.php:2984
 msgid "A link's destination entered a redirect loop, exceeded the redirect limit, or redirected to an invalid target."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2828
-#: includes/core/class-event-log.php:209
+#: includes/admin/class-settings-ui.php:2984
+#: includes/core/class-event-log.php:215
 msgid "Check the destination and fallback URLs for a misconfigured redirect and update them."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2829
+#: includes/admin/class-settings-ui.php:2985
 msgid "The health check could not reach a destination (DNS lookup failure, timeout, or another generic connectivity error)."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2829
+#: includes/admin/class-settings-ui.php:2985
 msgid "Usually not a problem – often a transient hiccup. Only investigate if it keeps repeating across several hourly checks."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2830
+#: includes/admin/class-settings-ui.php:2986
 msgid "WordPress's own outbound request safety check refused to contact the URL (for example, it resolves to a private or loopback address)."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2830
+#: includes/admin/class-settings-ui.php:2986
 msgid "Usually not a problem with the destination itself. Only investigate if it is meant to be a normal public URL."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2831
+#: includes/admin/class-settings-ui.php:2987
 msgid "No response was recorded during a link's health check."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2831
-#: includes/core/class-event-log.php:224
+#: includes/admin/class-settings-ui.php:2987
+#: includes/core/class-event-log.php:230
 msgid "None – will retry on the next hourly check."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2832
+#: includes/admin/class-settings-ui.php:2988
 msgid "A link has no destination URL configured to check."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2832
+#: includes/admin/class-settings-ui.php:2988
 msgid "Add a destination URL to the link."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2833
+#: includes/admin/class-settings-ui.php:2989
 msgid "A link was saved with a missing or invalid field (name, URL, dates, or rotation destinations)."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2833
+#: includes/admin/class-settings-ui.php:2989
 msgid "Fix the highlighted field and save again."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2834
+#: includes/admin/class-settings-ui.php:2990
 msgid "A link could not be saved because of a database issue (often emoji/special characters, or a database insert error)."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2834
+#: includes/admin/class-settings-ui.php:2990
 msgid "Remove special characters from the name, or check your database error log / contact your host if this repeats."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2839
+#: includes/admin/class-settings-ui.php:2995
 msgid "Event code reference"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2840
+#: includes/admin/class-settings-ui.php:2996
 msgid "What each logged category means, and whether it needs your attention."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2845
+#: includes/admin/class-settings-ui.php:3001
 msgid "Category"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2846
+#: includes/admin/class-settings-ui.php:3002
 msgid "What it means"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2847
+#: includes/admin/class-settings-ui.php:3003
 msgid "Action needed?"
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2865
-#: includes/admin/class-settings-ui.php:2875
+#: includes/admin/class-settings-ui.php:3021
+#: includes/admin/class-settings-ui.php:3031
 msgid "Permission denied."
 msgstr ""
 
-#: includes/admin/class-settings-ui.php:2887
+#: includes/admin/class-settings-ui.php:3043
 msgid "Plugin settings were saved via the admin settings page."
 msgstr ""
 
@@ -1401,59 +1461,61 @@ msgstr ""
 msgid "Choose from the most used link tags"
 msgstr ""
 
-#: includes/core/class-affiliate-link-post-type.php:651
+#: includes/core/class-affiliate-link-post-type.php:653
 msgid "Please enter a name for the link."
 msgstr ""
 
-#: includes/core/class-affiliate-link-post-type.php:654
+#: includes/core/class-affiliate-link-post-type.php:656
+#: includes/core/class-affiliate-link-post-type.php:987
 msgid "Please enter a valid destination URL."
 msgstr ""
 
-#: includes/core/class-affiliate-link-post-type.php:657
+#: includes/core/class-affiliate-link-post-type.php:659
 msgid "Please enter a valid start date and time."
 msgstr ""
 
-#: includes/core/class-affiliate-link-post-type.php:660
+#: includes/core/class-affiliate-link-post-type.php:662
 msgid "Please enter a valid expiry date and time."
 msgstr ""
 
-#: includes/core/class-affiliate-link-post-type.php:663
+#: includes/core/class-affiliate-link-post-type.php:665
 msgid "Expiry must be later than the start date and time."
 msgstr ""
 
-#: includes/core/class-affiliate-link-post-type.php:666
+#: includes/core/class-affiliate-link-post-type.php:668
 msgid "Please enter a valid fallback URL."
 msgstr ""
 
-#: includes/core/class-affiliate-link-post-type.php:669
+#: includes/core/class-affiliate-link-post-type.php:671
 msgid "Each rotation destination must be a valid URL."
 msgstr ""
 
-#: includes/core/class-affiliate-link-post-type.php:677
+#: includes/core/class-affiliate-link-post-type.php:679
 msgid "That slug is already in use."
 msgstr ""
 
-#: includes/core/class-affiliate-link-post-type.php:718
+#: includes/core/class-affiliate-link-post-type.php:720
 msgid "Could not save the link because your database rejected some characters in the Name (usually emoji). Remove emoji/special characters and try again, or enable utf8mb4 on your database."
 msgstr ""
 
 #. translators: %s: database error message
-#: includes/core/class-affiliate-link-post-type.php:727
+#: includes/core/class-affiliate-link-post-type.php:729
 #, php-format
 msgid "Could not insert post into the database. Database said: %s"
 msgstr ""
 
-#: includes/core/class-affiliate-link-post-type.php:931
+#: includes/core/class-affiliate-link-post-type.php:934
+#: includes/core/class-affiliate-link-post-type.php:982
 msgid "Invalid affiliate link."
 msgstr ""
 
 #. translators: %s: original link name
-#: includes/core/class-affiliate-link-post-type.php:947
+#: includes/core/class-affiliate-link-post-type.php:950
 #, php-format
 msgid "Copy of %s"
 msgstr ""
 
-#: includes/core/class-affiliate-link-post-type.php:1413
+#: includes/core/class-affiliate-link-post-type.php:1509
 msgid "Import items must be objects or associative arrays."
 msgstr ""
 
@@ -1466,7 +1528,7 @@ msgid "Unassigned"
 msgstr ""
 
 #: includes/core/class-cli-command.php:21
-#: includes/core/class-rest-api.php:306
+#: includes/core/class-rest-api.php:361
 msgid "Affiliate link not found."
 msgstr ""
 
@@ -1512,46 +1574,56 @@ msgstr ""
 msgid "Health status: %1$s. %2$s"
 msgstr ""
 
-#: includes/core/class-cli-command.php:444
+#: includes/core/class-cli-command.php:459
+msgid "No destination changes recorded yet."
+msgstr ""
+
+#. translators: %s: restored destination URL.
+#: includes/core/class-cli-command.php:500
+#, php-format
+msgid "Destination restored to %s"
+msgstr ""
+
+#: includes/core/class-cli-command.php:523
 msgid "Affiliate link moved to the Trash."
 msgstr ""
 
-#: includes/core/class-cli-command.php:465
+#: includes/core/class-cli-command.php:544
 msgid "Import file is not readable."
 msgstr ""
 
-#: includes/core/class-cli-command.php:481
+#: includes/core/class-cli-command.php:560
 msgid "JSON import files must decode to an array, or to an object containing rows or links."
 msgstr ""
 
-#: includes/core/class-cli-command.php:487
+#: includes/core/class-cli-command.php:566
 msgid "Could not open the CSV import file."
 msgstr ""
 
-#: includes/core/class-cli-command.php:622
+#: includes/core/class-cli-command.php:701
 msgid "Could not write the export file."
 msgstr ""
 
 #. translators: 1: export count, 2: file path
-#: includes/core/class-cli-command.php:627
+#: includes/core/class-cli-command.php:706
 #, php-format
 msgid "Exported %1$d links to %2$s."
 msgstr ""
 
 #. translators: %d: number of rows skipped because the file exceeded the per-import row limit
-#: includes/core/class-cli-command.php:678
+#: includes/core/class-cli-command.php:757
 #, php-format
 msgid "%d row(s) were not processed because the file exceeded the per-import limit; split the file and import the rest separately."
 msgstr ""
 
 #. translators: 1: created count, 2: updated count, 3: failed count
-#: includes/core/class-cli-command.php:688
+#: includes/core/class-cli-command.php:767
 #, php-format
 msgid "Import finished with failures: %1$d created, %2$d updated, %3$d failed."
 msgstr ""
 
 #. translators: 1: created count, 2: updated count
-#: includes/core/class-cli-command.php:700
+#: includes/core/class-cli-command.php:779
 #, php-format
 msgid "Imported affiliate links: %1$d created, %2$d updated."
 msgstr ""
@@ -1560,144 +1632,152 @@ msgstr ""
 msgid "No recent events recorded yet."
 msgstr ""
 
+#: includes/core/class-event-log.php:185
+msgid "A link destination was restored to an earlier address from its destination history."
+msgstr ""
+
 #: includes/core/class-event-log.php:186
+msgid "None – informational only. The link's Destination History lists who made each change."
+msgstr ""
+
+#: includes/core/class-event-log.php:192
 msgid "A security token on an admin action was missing or stale. Most common on a cached admin page, a form left open a long time, or a double submit."
 msgstr ""
 
-#: includes/core/class-event-log.php:187
+#: includes/core/class-event-log.php:193
 msgid "Usually not a problem – NOT necessarily an attack. If it repeats for the same user, ask them to refresh the page before retrying."
 msgstr ""
 
-#: includes/core/class-event-log.php:193
+#: includes/core/class-event-log.php:199
 msgid "The destination responded successfully."
 msgstr ""
 
-#: includes/core/class-event-log.php:198
+#: includes/core/class-event-log.php:204
 msgid "The destination is reachable but responded via one or more redirects before loading."
 msgstr ""
 
-#: includes/core/class-event-log.php:203
+#: includes/core/class-event-log.php:209
 msgid "The destination returned a real error response (e.g. 404/410) or actively refused the connection."
 msgstr ""
 
-#: includes/core/class-event-log.php:208
+#: includes/core/class-event-log.php:214
 msgid "The destination entered a redirect loop, exceeded the redirect limit, or redirected to an invalid target."
 msgstr ""
 
-#: includes/core/class-event-log.php:213
+#: includes/core/class-event-log.php:219
 msgid "The health check could not reach the destination (DNS lookup failure, timeout, or another generic connectivity error)."
 msgstr ""
 
-#: includes/core/class-event-log.php:214
+#: includes/core/class-event-log.php:220
 msgid "Usually not a problem – often a transient hiccup on this server or the destination host. Only investigate if it keeps repeating across several hourly checks."
 msgstr ""
 
-#: includes/core/class-event-log.php:218
+#: includes/core/class-event-log.php:224
 msgid "WordPress's own outbound request safety check refused to contact this URL (for example, it resolves to a private or loopback address)."
 msgstr ""
 
-#: includes/core/class-event-log.php:219
+#: includes/core/class-event-log.php:225
 msgid "Usually not a problem with the destination itself. Only investigate if the destination is meant to be a normal public URL."
 msgstr ""
 
-#: includes/core/class-event-log.php:223
+#: includes/core/class-event-log.php:229
 #: includes/core/class-health-checks.php:487
 msgid "No response was recorded during the health check."
 msgstr ""
 
-#: includes/core/class-event-log.php:228
+#: includes/core/class-event-log.php:234
 msgid "The link has no destination URL configured to check."
 msgstr ""
 
-#: includes/core/class-event-log.php:229
+#: includes/core/class-event-log.php:235
 msgid "Add a destination URL to this link."
 msgstr ""
 
-#: includes/core/class-event-log.php:235
+#: includes/core/class-event-log.php:241
 msgid "A link was submitted without a name."
 msgstr ""
 
-#: includes/core/class-event-log.php:236
+#: includes/core/class-event-log.php:242
 msgid "Enter a name for the link and save again."
 msgstr ""
 
-#: includes/core/class-event-log.php:240
+#: includes/core/class-event-log.php:246
 msgid "A link was submitted with a missing or invalid destination URL."
 msgstr ""
 
-#: includes/core/class-event-log.php:241
+#: includes/core/class-event-log.php:247
 msgid "Enter a valid destination URL and save again."
 msgstr ""
 
-#: includes/core/class-event-log.php:245
+#: includes/core/class-event-log.php:251
 msgid "A link was submitted with an invalid start date/time."
 msgstr ""
 
-#: includes/core/class-event-log.php:246
+#: includes/core/class-event-log.php:252
 msgid "Enter a valid start date and time and save again."
 msgstr ""
 
-#: includes/core/class-event-log.php:250
+#: includes/core/class-event-log.php:256
 msgid "A link was submitted with an invalid expiry date/time."
 msgstr ""
 
-#: includes/core/class-event-log.php:251
+#: includes/core/class-event-log.php:257
 msgid "Enter a valid expiry date and time and save again."
 msgstr ""
 
-#: includes/core/class-event-log.php:255
+#: includes/core/class-event-log.php:261
 msgid "A link was submitted with an expiry date that is not later than its start date."
 msgstr ""
 
-#: includes/core/class-event-log.php:256
+#: includes/core/class-event-log.php:262
 msgid "Set the expiry date later than the start date and save again."
 msgstr ""
 
-#: includes/core/class-event-log.php:260
+#: includes/core/class-event-log.php:266
 msgid "A link was submitted with an invalid fallback URL."
 msgstr ""
 
-#: includes/core/class-event-log.php:261
+#: includes/core/class-event-log.php:267
 msgid "Enter a valid fallback URL and save again."
 msgstr ""
 
-#: includes/core/class-event-log.php:265
+#: includes/core/class-event-log.php:271
 msgid "A link was submitted with one or more invalid rotation destination URLs."
 msgstr ""
 
-#: includes/core/class-event-log.php:266
+#: includes/core/class-event-log.php:272
 msgid "Check each rotation destination is a valid URL and save again."
 msgstr ""
 
-#: includes/core/class-event-log.php:270
+#: includes/core/class-event-log.php:276
 msgid "A link was submitted with a slug that is already used by another link."
 msgstr ""
 
-#: includes/core/class-event-log.php:271
+#: includes/core/class-event-log.php:277
 msgid "Choose a different slug and save again."
 msgstr ""
 
-#: includes/core/class-event-log.php:275
+#: includes/core/class-event-log.php:281
 msgid "The database rejected characters in the link name (usually emoji), likely because the database is not using utf8mb4."
 msgstr ""
 
-#: includes/core/class-event-log.php:276
+#: includes/core/class-event-log.php:282
 msgid "Remove emoji/special characters from the name, or ask your host to enable utf8mb4 on the database."
 msgstr ""
 
-#: includes/core/class-event-log.php:280
+#: includes/core/class-event-log.php:286
 msgid "The link could not be saved because of a database insert error."
 msgstr ""
 
-#: includes/core/class-event-log.php:281
+#: includes/core/class-event-log.php:287
 msgid "Check your site's database error log, or contact your host if this repeats."
 msgstr ""
 
-#: includes/core/class-event-log.php:291
+#: includes/core/class-event-log.php:297
 msgid "No further detail is mapped for this event."
 msgstr ""
 
-#: includes/core/class-event-log.php:292
+#: includes/core/class-event-log.php:298
 msgid "Review the note column for context."
 msgstr ""
 
@@ -1776,164 +1856,217 @@ msgstr[1] ""
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: includes/core/class-rest-api.php:143
+#: includes/core/class-link-history.php:153
+msgid "That destination history entry could not be found."
+msgstr ""
+
+#: includes/core/class-link-history.php:158
+msgid "That history entry has no address to restore."
+msgstr ""
+
+#. translators: 1: link name, 2: restored destination URL.
+#: includes/core/class-link-history.php:172
+#, php-format
+msgid "Destination for \"%1$s\" restored to %2$s"
+msgstr ""
+
+#: includes/core/class-link-history.php:184
+msgid "Admin"
+msgstr ""
+
+#: includes/core/class-link-history.php:185
+msgid "REST API"
+msgstr ""
+
+#: includes/core/class-link-history.php:186
+#: includes/core/class-link-history.php:202
+msgid "WP-CLI"
+msgstr ""
+
+#: includes/core/class-link-history.php:187
+msgid "Import"
+msgstr ""
+
+#: includes/core/class-link-history.php:189
+msgid "Restore"
+msgstr ""
+
+#: includes/core/class-link-history.php:192
+msgid "Unknown"
+msgstr ""
+
+#: includes/core/class-link-history.php:203
+msgid "System"
+msgstr ""
+
+#. translators: %d: user ID of a user who no longer exists.
+#: includes/core/class-link-history.php:213
+#, php-format
+msgid "Deleted user #%d"
+msgstr ""
+
+#: includes/core/class-rest-api.php:180
 msgid "Sorry, you are not allowed to manage affiliate links."
 msgstr ""
 
-#: includes/core/class-rest-api.php:406
+#: includes/core/class-rest-api.php:198
+msgid "Sorry, you are not allowed to insert affiliate links."
+msgstr ""
+
+#: includes/core/class-rest-api.php:504
 msgid "The import request must include a links array."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:108
+#: kitgenix-affiliate-link-manager.php:112
 msgid "Brand icons shared across Kitgenix plugins."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:395
+#: kitgenix-affiliate-link-manager.php:400
 msgid "CAPTCHA for Cloudflare Turnstile"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:399
+#: kitgenix-affiliate-link-manager.php:404
 msgid "Add Cloudflare Turnstile CAPTCHA to WordPress, WooCommerce, Elementor, and popular form plugins."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:403
+#: kitgenix-affiliate-link-manager.php:408
 msgid "Custom Tabs for WooCommerce"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:407
+#: kitgenix-affiliate-link-manager.php:412
 msgid "Add custom WooCommerce product tabs with per-product content, global tabs, and lightweight controls."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:411
+#: kitgenix-affiliate-link-manager.php:416
 msgid "Document Manager"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:415
+#: kitgenix-affiliate-link-manager.php:420
 msgid "Manage document downloads with stable links, version history, and private file access."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:419
+#: kitgenix-affiliate-link-manager.php:424
 msgid "Order Tracking for WooCommerce"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:423
+#: kitgenix-affiliate-link-manager.php:428
 msgid "Add WooCommerce order tracking, multi-shipment support, email tracking links, and a public customer tracking page."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:427
+#: kitgenix-affiliate-link-manager.php:432
 msgid "PDF Invoicing for WooCommerce"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:431
+#: kitgenix-affiliate-link-manager.php:436
 msgid "Generate WooCommerce PDF invoices, receipts, packing slips, and credit notes with secure downloads and configurable email attachments."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:435
+#: kitgenix-affiliate-link-manager.php:440
 msgid "Stock Sync for WooCommerce"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:439
+#: kitgenix-affiliate-link-manager.php:444
 msgid "Sync WooCommerce stock between stores with secure master-child inventory updates and signed REST requests."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:443
+#: kitgenix-affiliate-link-manager.php:448
 msgid "MultiStore for WooCommerce"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:447
+#: kitgenix-affiliate-link-manager.php:452
 msgid "Sync WooCommerce products, prices, media, and metadata between multiple stores with a secure master-child architecture."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:451
+#: kitgenix-affiliate-link-manager.php:456
 msgid "Image Optimizer"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:455
+#: kitgenix-affiliate-link-manager.php:460
 msgid "Optimize, compress, and resize images in your WordPress media library with automatic on-upload processing and bulk optimization tools."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:467
+#: kitgenix-affiliate-link-manager.php:472
 msgid "Database Cleaner"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:471
+#: kitgenix-affiliate-link-manager.php:476
 msgid "Scan and clean your WordPress database safely, with plugin/theme attribution for every item found and a built-in recycle bin so nothing is ever deleted without a way back."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:504
+#: kitgenix-affiliate-link-manager.php:509
 msgid "Install, activate, open, and review Kitgenix plugins."
 msgstr ""
 
 #. translators: %s is the number of active installs and may include a thousands separator, e.g. "1,234". The "+" suffix is literal.
-#: kitgenix-affiliate-link-manager.php:543
+#: kitgenix-affiliate-link-manager.php:548
 #, php-format
 msgid "%s+ installs"
 msgstr ""
 
 #. translators: %s is the average rating out of 5 with one decimal place, e.g. "4.5". The star symbol (★) precedes the number.
-#: kitgenix-affiliate-link-manager.php:552
+#: kitgenix-affiliate-link-manager.php:557
 #, php-format
 msgid "★ %s/5"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:557
+#: kitgenix-affiliate-link-manager.php:562
 msgid "Not installed"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:559
+#: kitgenix-affiliate-link-manager.php:564
 msgid "Active"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:561
+#: kitgenix-affiliate-link-manager.php:566
 msgid "Installed (Inactive)"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:581
+#: kitgenix-affiliate-link-manager.php:586
 msgid "Install"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:588
+#: kitgenix-affiliate-link-manager.php:593
 msgid "Activate"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:590
+#: kitgenix-affiliate-link-manager.php:595
 msgid "You do not have permission to activate plugins."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:595
+#: kitgenix-affiliate-link-manager.php:600
 msgid "Open"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:600
+#: kitgenix-affiliate-link-manager.php:605
 msgid "Details"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:604
+#: kitgenix-affiliate-link-manager.php:609
 msgid "Review"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:605
+#: kitgenix-affiliate-link-manager.php:610
 msgid "Support Forum"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:647
+#: kitgenix-affiliate-link-manager.php:652
 msgid "Have an idea for a new feature?"
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:648
+#: kitgenix-affiliate-link-manager.php:653
 msgid "Browse the roadmap, vote on ideas, and submit feature requests for any Kitgenix plugin."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:761
+#: kitgenix-affiliate-link-manager.php:768
 msgid "Kitgenix Affiliate Link Manager: core loader not found. Please reinstall the plugin."
 msgstr ""
 
 #. translators: 1: PHP version, 2: WordPress version
-#: kitgenix-affiliate-link-manager.php:778
+#: kitgenix-affiliate-link-manager.php:785
 #, php-format
 msgid "Kitgenix Affiliate Link Manager requires PHP %1$s+ and WordPress %2$s+."
 msgstr ""
 
-#: kitgenix-affiliate-link-manager.php:784
+#: kitgenix-affiliate-link-manager.php:791
 msgid "Plugin Activation Error"
 msgstr ""

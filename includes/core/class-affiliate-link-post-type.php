@@ -614,10 +614,12 @@ class Affiliate_Link_Post_Type {
         $post_id         = isset( $data['post_id'] ) ? (int) $data['post_id'] : 0;
 
         $old_slug = '';
+        $old_destination = '';
         if ( $post_id ) {
             $current = \get_post( $post_id );
             if ( $current instanceof \WP_Post && $current->post_type === self::POST_TYPE ) {
                 $old_slug = (string) $current->post_name;
+                $old_destination = self::get_destination_url( $post_id );
             }
         }
         $title           = \sanitize_text_field( (string) ( $data['title'] ?? '' ) );
@@ -735,6 +737,7 @@ class Affiliate_Link_Post_Type {
         }
 
         \update_post_meta( (int) $result, self::META_DESTINATION, $destination_url );
+        Link_History::record_change( (int) $result, $old_destination, $destination_url, (string) ( $data['history_source'] ?? '' ) );
         \update_post_meta( (int) $result, self::META_REL, $rel );
 
         \wp_set_object_terms( (int) $result, $group_names, self::TAXONOMY_GROUP, false );
@@ -963,8 +966,37 @@ class Affiliate_Link_Post_Type {
                 'fallback_url'    => $fallback_url,
                 'rotation_mode'   => $rotation_mode,
                 'rotation_destinations' => $rotation_destinations,
+                'history_source'  => 'duplicate',
             ]
         );
+    }
+
+    /**
+     * Change only a link's primary destination URL (used when restoring from history).
+     *
+     * @return int|\WP_Error Post ID or WP_Error.
+     */
+    public static function update_destination( int $post_id, string $destination_url, string $history_source = '' ) {
+        $post = self::get_link_post( $post_id );
+        if ( ! ( $post instanceof \WP_Post ) ) {
+            return new \WP_Error( 'kitgenix_affiliate_invalid_link', \__( 'Invalid affiliate link.', 'kitgenix-affiliate-link-manager' ) );
+        }
+
+        $destination_url = \esc_url_raw( \trim( $destination_url ) );
+        if ( $destination_url === '' || ! \wp_http_validate_url( $destination_url ) ) {
+            return self::log_link_error( new \WP_Error( 'kitgenix_affiliate_invalid_url', \__( 'Please enter a valid destination URL.', 'kitgenix-affiliate-link-manager' ) ) );
+        }
+
+        $old_destination = self::get_destination_url( $post_id );
+        if ( $old_destination === $destination_url ) {
+            return $post_id;
+        }
+
+        \update_post_meta( $post_id, self::META_DESTINATION, $destination_url );
+        Link_History::record_change( $post_id, $old_destination, $destination_url, $history_source );
+        self::purge_redirect_cache_for_slug( (string) $post->post_name );
+
+        return $post_id;
     }
 
     private static function purge_redirect_cache_for_slug( string $slug ): void {
@@ -1332,6 +1364,70 @@ class Affiliate_Link_Post_Type {
         return $records;
     }
 
+    /**
+     * Lightweight name/slug search for the block editor link picker. Unlike
+     * list_link_records() this skips analytics and health data and only returns the
+     * fields an author needs to insert a link (never the destination URL).
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public static function search_picker_links( string $search, int $limit = 20 ): array {
+        global $wpdb;
+
+        $search = \trim( \sanitize_text_field( $search ) );
+        $limit  = max( 1, min( 50, $limit ) );
+
+        if ( $search === '' ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lightweight ID lookup for the editor picker; results feed get_post() which is cached.
+            $ids = $wpdb->get_col(
+                $wpdb->prepare(
+                    "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' ORDER BY post_date DESC, ID DESC LIMIT %d",
+                    self::POST_TYPE,
+                    $limit
+                )
+            );
+        } else {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Lightweight ID lookup for the editor picker; results feed get_post() which is cached.
+            $ids = $wpdb->get_col(
+                $wpdb->prepare(
+                    "SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' AND ( post_title LIKE %s OR post_name LIKE %s ) ORDER BY ( post_title LIKE %s ) DESC, post_title ASC LIMIT %d",
+                    self::POST_TYPE,
+                    $like,
+                    $like,
+                    $wpdb->esc_like( $search ) . '%',
+                    $limit
+                )
+            );
+        }
+
+        if ( ! is_array( $ids ) || empty( $ids ) ) {
+            return [];
+        }
+
+        \_prime_post_caches( array_map( 'intval', $ids ), false, true );
+
+        $items = [];
+        foreach ( $ids as $id ) {
+            $post = self::get_link_post( (int) $id );
+            if ( ! ( $post instanceof \WP_Post ) ) {
+                continue;
+            }
+
+            $items[] = [
+                'id'             => (int) $post->ID,
+                'title'          => (string) $post->post_title,
+                'slug'           => (string) $post->post_name,
+                'short_url'      => Settings::build_short_url( (string) $post->post_name ),
+                'rel'            => self::get_rel_value( (int) $post->ID ),
+                'redirect_state' => self::get_redirect_state( (int) $post->ID ),
+                'group_name'     => self::get_primary_group_name( (int) $post->ID ),
+            ];
+        }
+
+        return $items;
+    }
+
     private static function normalize_import_key( string $key ): string {
         $key = \strtolower( \trim( $key ) );
         $key = (string) \preg_replace( '/[^a-z0-9]+/', '_', $key );
@@ -1437,6 +1533,7 @@ class Affiliate_Link_Post_Type {
                 $normalized['post_id'] = 0;
             }
 
+            $normalized['history_source'] = 'import';
             $result = self::upsert_link( $normalized );
             if ( $result instanceof \WP_Error ) {
                 $failed++;
@@ -1545,6 +1642,12 @@ class Affiliate_Link_Post_Type {
                     )
                 );
                 if ( false !== $updated && (int) $updated > 0 ) {
+                    // The row above was written by raw SQL, which bypasses WordPress's
+                    // post_meta object cache. Without this, get_post_meta()/get_click_count()
+                    // can keep returning a stale value (0 or one write behind) on any site
+                    // running a persistent object cache (Redis, Memcached), which in turn
+                    // makes sequential rotation ("clicks % pool_size") stick to one destination.
+                    \wp_cache_delete( $post_id, 'post_meta' );
                     self::adjust_total_clicks( 1 );
                     $counted = true;
                 }
@@ -1555,11 +1658,15 @@ class Affiliate_Link_Post_Type {
                 return;
             }
 
+            // add_post_meta() already updates the object cache correctly.
             self::adjust_total_clicks( 1 );
             Analytics::record_click( $post_id );
             return;
         }
 
+        // Raw SQL bypasses the post_meta object cache; clear it so get_click_count()
+        // (and sequential rotation, which depends on it) sees the new value immediately.
+        \wp_cache_delete( $post_id, 'post_meta' );
         self::adjust_total_clicks( 1 );
         Analytics::record_click( $post_id );
     }
@@ -1582,8 +1689,53 @@ class Affiliate_Link_Post_Type {
             return;
         }
 
-        $new_total = self::get_total_clicks() + $delta;
-        self::set_total_clicks( max( 0, $new_total ) );
+        global $wpdb;
+        $option_name = self::OPTION_TOTAL_CLICKS;
+
+        if ( ! isset( $wpdb ) || ! is_object( $wpdb ) || ! isset( $wpdb->options ) ) {
+            self::set_total_clicks( max( 0, self::get_total_clicks() + $delta ) );
+            return;
+        }
+
+        $table = (string) $wpdb->options;
+
+        // Atomic increment (floored at zero) on the option row itself, instead of a
+        // read-then-write of get_total_clicks()/set_total_clicks(): under concurrent
+        // clicks the read-modify-write previously lost increments, the same race as A1.
+        $updated = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic increment avoids lost updates under concurrent traffic.
+            $wpdb->prepare(
+                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core table name comes from $wpdb.
+                "UPDATE {$table} SET option_value = GREATEST( 0, CAST(option_value AS SIGNED) + %d ) WHERE option_name = %s",
+                $delta,
+                $option_name
+            )
+        );
+
+        if ( false === $updated ) {
+            self::set_total_clicks( max( 0, self::get_total_clicks() + $delta ) );
+            return;
+        }
+
+        if ( 0 === (int) $updated ) {
+            // Option row doesn't exist yet. add_option() only writes if it still doesn't
+            // exist when it runs, so a concurrent first click can't double-seed the row.
+            if ( ! \add_option( $option_name, max( 0, $delta ), '', false ) ) {
+                $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Atomic increment avoids lost updates under concurrent traffic.
+                    $wpdb->prepare(
+                        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core table name comes from $wpdb.
+                        "UPDATE {$table} SET option_value = GREATEST( 0, CAST(option_value AS SIGNED) + %d ) WHERE option_name = %s",
+                        $delta,
+                        $option_name
+                    )
+                );
+                \wp_cache_delete( $option_name, 'options' );
+            }
+            return;
+        }
+
+        // Raw SQL bypasses the options object cache; clear it so get_total_clicks()
+        // reads the new value instead of a stale cached one.
+        \wp_cache_delete( $option_name, 'options' );
     }
 
     private static function set_total_clicks( int $total ): void {

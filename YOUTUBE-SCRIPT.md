@@ -3,7 +3,7 @@
 **Suggested video title:** Stop Losing Affiliate Commissions to Ugly, Broken Links | Kitgenix Affiliate Link Manager for WordPress
 **Alternative title:** Branded Affiliate Links, Click Analytics & Broken-Link Alerts in One Free WordPress Plugin
 **Estimated runtime:** about 12 to 13 minutes (around 2,300 spoken words at a relaxed pace). To get under 12 minutes, shorten sections 10 (For Developers) and 12 (Tips) first.
-**Plugin version covered:** 2.1.0 (requires WordPress 6.0+ and PHP 8.1+)
+**Plugin version covered:** 2.2.0 (requires WordPress 6.0+ and PHP 8.2+)
 **Presenter voice:** Kitgenix, first person ("we" / "you")
 
 ---
@@ -50,7 +50,7 @@ It all runs inside WordPress. You don't need an external tracking account, and y
 
 [ON SCREEN: WordPress admin, Plugins > Add New. Search for "Kitgenix Affiliate Link Manager", then click Install and Activate.]
 
-Installing works like any other plugin. Go to Plugins, then Add New, search for Kitgenix Affiliate Link Manager, install it and activate it. You'll need WordPress 6.0 or newer and PHP 8.1 or newer.
+Installing works like any other plugin. Go to Plugins, then Add New, search for Kitgenix Affiliate Link Manager, install it and activate it. You'll need WordPress 6.0 or newer and PHP 8.2 or newer.
 
 [ON SCREEN: After activation the browser redirects to the plugin screen. Highlight the "Kitgenix" menu and the "Affiliate Links" submenu.]
 

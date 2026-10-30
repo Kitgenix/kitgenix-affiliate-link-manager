@@ -3,12 +3,11 @@ Contributors: kitgenix
 Donate link: https://www.paypal.com/donate/?hosted_button_id=KALF36K6JJ9B2
 Tags: affiliate links, affiliate marketing, link management, click tracking, redirects
 Requires at least: 6.0
-Tested up to: 7.1
-Requires PHP: 8.1
-Stable tag: 2.1.2
+Tested up to: 7.4
+Requires PHP: 8.2
+Stable tag: 2.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-PluginScore Verification: pluginscore-verify-a547bac9e05f02ad6660c9a426428471
 
 Manage branded affiliate links, redirects, click analytics, scheduling, rotation and link health from WordPress.
 
@@ -16,33 +15,31 @@ Manage branded affiliate links, redirects, click analytics, scheduling, rotation
 
 **Kitgenix Affiliate Link Manager** is a self-hosted WordPress affiliate link manager for creating branded short links, controlling redirect destinations, organising campaigns and measuring aggregate click activity without relying on a hosted Kitgenix tracking platform.
 
-It is built for affiliate marketers, publishers, content websites, agencies, review sites, WooCommerce stores and other WordPress sites that publish external campaign or partner links. Instead of scattering long destination URLs throughout your content, you can publish a stable first-party URL such as `example.com/go/product-name/` and manage the destination behind that link from WordPress.
-
-The public short link can remain unchanged even when the affiliate destination changes. That makes the plugin useful for evergreen articles, email campaigns, printed QR codes, documentation, social profiles and any other place where editing every old link later would be difficult.
+It is built for affiliate marketers, publishers, content websites, agencies, review sites, WooCommerce stores and other WordPress sites that publish external campaign or partner links. Instead of scattering long destination URLs throughout your content, publish a stable first-party URL such as `example.com/go/product-name/` and manage the destination behind it from WordPress. The public short link can remain unchanged even when the affiliate destination changes.
 
 Learn more about the developer behind the plugin at [Kitgenix](https://kitgenix.com/).
 
-= Affiliate Link Management Features =
+= Key Features =
 
 * Create branded short URLs on your own WordPress domain.
 * Configure the global redirect prefix used before link slugs.
 * Change destinations without changing the public short URL.
+* See who changed a link destination and when, and restore an earlier address with one click.
+* Insert and search saved affiliate links from the block editor without copying slugs manually.
 * Enable or disable individual links without deleting them.
 * Choose the redirect status used for managed links.
-* Store campaign notes for internal reference.
 * Add `nofollow`, `sponsored`, or `nofollow sponsored` relationship guidance to link records.
-* Schedule when links become active and when they expire.
-* Define a fallback URL for links that are not currently eligible to use their normal destination.
+* Schedule when links become active and when they expire, with a fallback URL for other cases.
 * Rotate one public link across several destination URLs using sequential or random rotation.
-* Organise links with groups and tags.
-* Search, filter, sort, duplicate and bulk-manage link records.
-* Record aggregate click analytics without storing visitor IP addresses in the click-statistics table.
-* Review recent activity, source, placement and referrer-host breakdowns.
+* Organise links with groups and tags; search, filter, sort, duplicate and bulk-manage records.
+* Record aggregate click analytics without storing visitor IP addresses.
 * Run automatic and manual destination health checks.
 * Import and export links using CSV and JSON workflows.
-* Manage links programmatically through authenticated REST API routes.
-* Manage links from the command line with WP-CLI.
-* Keep plugin data local to the WordPress installation unless a destination health check or normal redirect necessarily contacts an external destination.
+* Manage links programmatically through authenticated REST API routes or WP-CLI.
+
+See the "Other Notes" section below for full details on each feature area.
+
+== Other Notes ==
 
 = Branded Redirects and Stable Short Links =
 
@@ -51,6 +48,20 @@ Each managed link has a WordPress-controlled slug. The plugin combines that slug
 When a visitor requests that route, the redirect layer resolves the matching link, checks whether it is enabled and currently active, evaluates any start/expiry rules, chooses the appropriate destination, records the aggregate click event and then issues the configured redirect. The underlying affiliate URL can be changed later while the public URL remains stable.
 
 The managed link records are stored in the private `kitgenix_aff_link` post type. Groups use the `kitgenix_aff_group` taxonomy and tags use `kitgenix_aff_tag`, allowing large collections of campaigns to be organised without exposing those records as normal public posts.
+
+= Block Editor Affiliate Link Picker =
+
+This is a text-formatting option inside text blocks (Paragraph, Heading, List, and similar) - not a separate block you add from the block inserter's "+" menu, so searching the inserter for "Affiliate link" will not find it.
+
+To use it: select some text inside a text block, then open the block toolbar's **More rich text controls** button - the small overflow/chevron icon next to Bold, Italic and Link - and choose **Affiliate link**. That opens a searchable list of saved links; pick one and the selected text is linked to its branded short URL, with the link's `rel` value applied automatically. If no text is selected, the link name is inserted for you. An "Open in new tab" toggle is included, and the same button can change or remove an existing affiliate link.
+
+Anyone who can write posts can use the picker. It only shows link names and short URLs, never the underlying affiliate destinations. The button only appears for users who can `edit_posts` (filterable with `kitgenix_affiliate_picker_capability`); a user without that capability won't see it at all, with no error shown.
+
+= Destination Change History =
+
+Every time a link's destination changes, the plugin records the previous and new address, who made the change, when it happened, and where it came from (admin screen, REST API, WP-CLI, import, duplicate or restore). The original address is recorded when a link is created.
+
+Open a link's **Edit** screen (or use the **History** row action) to review the changes. You can restore an earlier address with one click if a merchant URL was changed by mistake.
 
 = Scheduling, Expiry and Fallback Destinations =
 
@@ -100,9 +111,9 @@ The authenticated REST namespace is:
 
 `kitgenix-affiliate-link-manager/v1`
 
-The codebase implements routes for listing, creating, reading, updating and deleting links, plus import/export, enable/disable, duplication, click-reset and health-check actions. Collection requests support common filters such as search, group, tag, enabled state, ordering and pagination.
+The codebase implements routes for listing, creating, reading, updating and deleting links, plus import/export, enable/disable, duplication, click-reset, health-check, destination-history and destination-restore actions. Collection requests support common filters such as search, group, tag, enabled state, ordering and pagination.
 
-REST management is protected by the plugin's management capability checks; the plugin does not expose anonymous link administration.
+REST management is protected by the plugin's management capability checks; the plugin does not expose anonymous link administration. The block editor's read-only `GET /links/picker` search route only needs the `edit_posts` capability.
 
 = WP-CLI =
 
@@ -110,7 +121,7 @@ The command base is:
 
 `wp kitgenix-affiliate link`
 
-Implemented commands include `get`, `create`, `update`, `disable`, `enable`, `duplicate`, `reset-clicks`, `check-health`, `delete`, `export` and `import`.
+Implemented commands include `get`, `create`, `update`, `disable`, `enable`, `duplicate`, `reset-clicks`, `check-health`, `history`, `restore-destination`, `delete`, `export` and `import`.
 
 These commands make the plugin suitable for scripted migrations, deployment workflows and administrators who prefer command-line management.
 
@@ -182,6 +193,14 @@ The aggregate analytics implementation does not store visitor IP addresses in it
 
 Yes. That is one of the main purposes of a branded redirect. Update the link's destination while keeping its slug/public URL in place.
 
+= Can I see who changed a destination, or undo a change? =
+
+Yes. Each link keeps a Destination History showing every address change, who made it and when. Open the link's Edit screen and use "Restore previous" or "Restore original" to switch back to an earlier address.
+
+= Can I insert affiliate links from the block editor? =
+
+Yes, but it's not a block you add from the inserter's "+" menu - it's a text-formatting option, so the inserter won't show it. Select some text inside a text block, open the block toolbar's "More rich text controls" button (the small overflow icon next to Bold/Italic/Link) and choose "Affiliate link" to search your saved links and insert one. If that option doesn't appear at all, the current user likely lacks the `edit_posts` capability (or whatever capability `kitgenix_affiliate_picker_capability` has been changed to).
+
 = Can links start or expire automatically? =
 
 Yes. Link records support start and expiry timestamps. A fallback URL can also be configured for states where the normal destination should not be used.
@@ -231,7 +250,7 @@ Taxonomies:
 * `kitgenix_aff_group`
 * `kitgenix_aff_tag`
 
-Primary post meta includes destination URL, click count, rel guidance, enabled state, campaign note, schedule timestamps, fallback URL, rotation settings, and destination-health fields.
+Primary post meta includes destination URL, click count, rel guidance, enabled state, campaign note, schedule timestamps, fallback URL, rotation settings, destination-health fields, and the capped destination change history.
 
 The plugin-owned aggregate analytics table is:
 
@@ -262,6 +281,8 @@ See the Description section above for the route list.
 * `kitgenix_affiliate_health_check_timeout` - adjust destination health-check timeout.
 * `kitgenix_affiliate_max_import_items` - adjust the maximum number of import rows. Default: 2,000.
 * `kitgenix_affiliate_list_records_limit` - adjust the internal maximum records loaded by applicable REST/WP-CLI list, export, and matching operations. Default: 5,000.
+* `kitgenix_affiliate_picker_capability` - change the capability required to use the block editor link picker. Default: `edit_posts`.
+* `kitgenix_affiliate_destination_history_limit` - adjust how many destination history entries are kept per link. Default: 50.
 
 = Actions =
 
@@ -321,90 +342,30 @@ Kitgenix Affiliate Link Manager is developed by Kitgenix and built on WordPress 
 
 == Upgrade Notice ==
 
-= 2.1.2 =
-Version 2.1.2 is recommended for all sites.
+= 2.2.0 =
+Adds a block editor affiliate link picker and destination change history with one-click restore. Recommended for all sites.
 
 == Changelog ==
 
-= 2.1.2 (13 October 2026) =
+= 2.2.0 (30 October 2026) =
 
-* Fix: Bump version to 2.1.2 across the plugin.
+* Fix: Sequential rotation could stick to one destination on sites running a persistent object cache (Redis, Memcached), because an atomic click-count update bypassed WordPress's post meta cache. The cache is now cleared immediately after each click is recorded.
+* Fix: The network-wide click total could drift under concurrent traffic. It's now updated with an atomic SQL increment instead of a read-then-write, the same approach already used for each link's own click count.
+* Security/Improved: Redirects are no longer cacheable by page caches and CDNs, which could otherwise freeze rotation/scheduling/expiry, skip click counting, and let search engines index short `/go/` URLs. Redirects now send no-cache headers and `X-Robots-Tag: noindex, nofollow`, set the `DONOTCACHEPAGE`/`DONOTCACHEDB` constants, and exclude the redirect prefix from WP Rocket.
+* New: Added an Affiliate Link picker to the block editor. Choose "Affiliate link" from the rich-text toolbar's More menu to search saved links by name or slug and insert their branded short URL. The link's `rel` value is applied automatically, with an optional "Open in new tab" toggle. If no text is selected, the link name is inserted as the anchor text.
+* New: Added `GET /links/picker` to the REST API. It is a lightweight name/slug search for the editor picker, available to users with `edit_posts` (filterable via `kitgenix_affiliate_picker_capability`). It returns names and short URLs only, never destination URLs.
+* New: Added Destination History. Every destination change, including the original address when a link is created, is recorded with who made it, when, and where it came from (Admin, REST API, WP-CLI, Import, Duplicate or Restore). Up to 50 entries are kept per link, filterable via `kitgenix_affiliate_destination_history_limit`.
+* New: The Edit Link screen now has a Destination History panel with one-click "Restore previous" and "Restore original" actions. A new "History" row action on the Links table opens it.
+* New: Added `GET /links/{id}/history` and `POST /links/{id}/history/{entry}/restore` to the REST API.
+* New: Added `history` and `restore-destination` WP-CLI subcommands.
+* Improved: Destination restores are recorded in the Log tab.
+* Fix: The shared "kitgenix" icon collection/icon was registered unconditionally on `init`, so on a site running more than one Kitgenix plugin, every plugin after the first to load triggered an "Icon collection is already registered" notice. It is now only registered if not already present.
+* Improved: Raised the minimum PHP version to 8.2 (`Requires PHP: 8.2`). The activation check now also blocks activation on PHP versions below 8.2.
+* Improved: Tested up to WordPress 7.4, and reviewed for compatibility with PHP 8.2 to 8.5. The full codebase passes syntax checks on PHP 8.5 and a PHPCompatibility scan for PHP 8.2–8.5, and uses no dynamic properties or functions deprecated in PHP 8.2–8.5.
+* Dev: Removed the PluginScore verification code from the readme, as Kitgenix Plugin Score has been discontinued.
+* Dev: Bumped the version to 2.2.0 across the plugin.
+* Documentation: Shortened the readme's Description section and moved the detailed feature write-ups into a new Other Notes section, so the plugin directory no longer truncates the Description for exceeding the 2,500-character limit.
+* Documentation: Regenerated the `.pot` translation template for 2.2.0.
+* Documentation: The readme changelog now lists only the current release. The full release history is in `CHANGELOG.md`.
 
-= 2.1.1 (13 October 2026) =
-
-* Fix: Updated PluginScore Verification code.
-
-= 2.1.0 (13 October 2026) =
-
-* New: Added a configurable log auto-delete setting (7/14/30 days) to automatically remove old event log entries.
-* New: Added a "Request a Feature" button to the Need Help? sidebar, linking directly to this plugin's page on the Kitgenix roadmap (https://roadmap.kitgenix.com).
-* New: Added a "Request a Feature" banner below the plugin grid on the Kitgenix Hub page, linking to the shared Kitgenix roadmap.
-
-= 2.0.0 (31 August 2026) =
-
-* New: Redesigned the entire admin experience around the shared Kitgenix design system, with a sticky topbar, light/dark theme toggle, and in-page settings search using "/" or Cmd/Ctrl+K to filter the current tab.
-* New: Added a Kitgenix Hub shortcut to the topbar plus a mobile-friendly hamburger menu with dropdown submenus for narrower screens.
-* New: Added Image Optimizer to the Kitgenix Hub plugin discovery list.
-* New: Added Enable and Disable actions to the Links tab bulk-actions menu alongside Delete, Reset Clicks, and Export CSV.
-* New: Added CSV and JSON link importing directly to the Links tab, with matching options by slug, ID, or always creating a new link.
-* New: Added a "Check now" row action for running an immediate destination health check on an individual affiliate link.
-* New: Added a "Check destination health now" bulk action for checking selected links without waiting for the scheduled health check.
-* New: Added a "Run health check now" action to the All Links card header and health summary notice for checking the entire link library on demand.
-* New: Added "Set group…" and "Add tags…" bulk actions so large existing link libraries can be reorganised without editing links individually.
-* New: Added configurable destination health-check frequency under Settings, with every 30 minutes, hourly, twice-daily, and daily scheduling options.
-* New: Added a configurable health-check timeout between 3 and 30 seconds, replacing reliance on the previous developer-only `kitgenix_affiliate_health_check_timeout` filter default.
-* New: Added a Click Count field to the Add/Edit Link form and modal so existing click totals can be migrated or set manually without using REST or WP-CLI.
-* New: Added `POST /links/{id}/duplicate` to the REST API for duplicating affiliate links programmatically.
-* New: Added `POST /links/{id}/reset-clicks` to the REST API for resetting an individual link's click count.
-* New: Added `POST /links/{id}/check-health` to the REST API for running an on-demand destination health check.
-* New: Added `duplicate`, `reset-clicks`, and `check-health` WP-CLI subcommands so these actions are available from command-line and automation workflows.
-* New: REST and WP-CLI create/update operations now accept an explicit `clicks` value, matching the admin interface and CSV/JSON import functionality.
-* New: Added a configurable per-import row limit across the admin UI, REST API, and WP-CLI import paths, defaulting to 2,000 rows and filterable through `kitgenix_affiliate_max_import_items`.
-* New: Imports that exceed the configured row limit now report how many records were skipped rather than attempting an unbounded request that may time out or exhaust memory.
-* New: On WordPress 7.1 and later, the Kitgenix brand icon is registered with the WordPress Icon Registration API as `kitgenix/mark` for discovery through `wp_get_icon()` and the icons REST endpoint.
-* Improved: Rebuilt the Links tab and Add/Edit Link forms using the shared Kitgenix card and setting-row components.
-* Improved: Replaced traditional checkboxes throughout the Links and settings interfaces with consistent toggle switches.
-* Improved: Added a clearer empty-state interface when no affiliate links match the current search or filters.
-* Improved: Redesigned admin notices as dismissible, colour-coded success, error, information, and warning banners used consistently across save confirmations, health warnings, and logs.
-* Improved: Analytics Snapshot and per-link analytics now use stat tiles and collapsible panels for a more compact and scannable interface.
-* Improved: The Log tab now displays entries in a searchable, paginated table containing time, context, outcome, and a plain-English note instead of a plain text block.
-* Improved: Destination health checks now record whether a failure was caused by a dead destination, security-plugin block, or temporary network issue instead of collapsing every failure into one generic result.
-* Improved: Link save, delete, and duplicate requests rejected by expired security tokens are now recorded in the Log tab instead of only displaying a temporary notice.
-* Improved: Link validation and database errors are now recorded in the Log tab for easier diagnostics.
-* Improved: Added a reference table to the Log tab explaining what each recorded category means and whether administrator action is required, including distinguishing routine stale security tokens from genuine problems.
-* Improved: The Support tab is now four focused cards – a single-button PayPal donate card, a live usage-stats card, a "where a donation goes" summary, and a "get involved" panel for reviews and plugin links.
-* Improved: Restyled the Kitgenix Hub using the same colours, typography, spacing, and design tokens as the Affiliate Link Manager settings screens.
-* Improved: The Kitgenix Hub now honours the light/dark theme preference already selected within the plugin instead of relying only on the operating system's colour preference.
-* Improved: Updated the Kitgenix Hub listing from "MultiStore Sync" to "MultiStore for WooCommerce".
-* Improved: The Edit Link modal and other shared Kitgenix dialogs now trap Tab and Shift+Tab keyboard focus inside the active modal, matching their `aria-modal="true"` accessibility semantics.
-* Performance: Analytics Snapshot data – including global 7-day and 30-day totals, the 14-day timeline, and top sources, placements, and referrers – is now cached in a short-lived transient instead of rerunning multiple aggregate database queries on every admin page load.
-* Performance: Analytics Snapshot caches are invalidated immediately when a new click is recorded or a link's analytics are reset so displayed statistics remain current.
-* Performance: REST and WP-CLI link listing, export, and import matching now cap the number of records loaded per call to reduce worst-case memory usage on very large affiliate-link libraries.
-* Performance: The REST/WP-CLI record limit defaults to 5,000 links and can be customised using the `kitgenix_affiliate_list_records_limit` filter.
-* Performance: The admin Links tab remains unaffected by the new API record cap because it already performs SQL-level pagination.
-* Fix: The settings sidebar now sticks directly beneath the topbar using its actual measured height rather than a fixed offset, preventing overlap when the topbar wraps at narrower desktop widths.
-* Fix: Number inputs, including the Links Per Page setting, are no longer cramped to a fixed 50px width.
-* Fix: The "Add Link" and "Save Settings" buttons now have appropriate spacing from the preceding form fields.
-* Fix: Shared admin asset cache-busting now falls back safely when a file modification time cannot be read instead of referencing an undefined constant.
-* Fix: CSV/JSON import no longer triggers a fatal error when a manually edited CSV row contains more columns than the header row; excess columns are now safely truncated before processing.
-* Fix: CSV imports through both the admin UI and WP-CLI no longer re-process the header row as an additional data row.
-* Fix: Corrected CSV import summaries that could previously report an unnecessary failed record, such as "created 5, failed 1" for a valid five-row file.
-* Fix: Collapsible-card chevron icons now rotate correctly when Import Links, Link Analytics, and other collapsible cards are opened or closed.
-* Fix: The Log tab's "Clear log" action is now available to WooCommerce shop managers, matching other link-management actions, instead of requiring administrator-only `manage_options`.
-* Fix: The Settings save handler now rejects only submissions that actually contain a stale or forged settings-form nonce rather than discarding unrelated programmatic option updates that do not contain that field.
-* Fix: Uninstall cleanup now runs separately for every site in a WordPress Multisite network so settings, logs, health state, and plugin transients are not left behind on subsites.
-* Security: CSV exports now neutralise spreadsheet formula and DDE injection by prefixing potentially executable values with an apostrophe when a Name, Group, Tag, or Note starts with `=`, `+`, `-`, `@`, a tab character, or carriage return.
-* Security: CSV export hardening prevents link values saved by lower-privileged users, such as WooCommerce shop managers, from being interpreted as spreadsheet formulas when a higher-privileged administrator later opens an export in Excel, Google Sheets, or similar software.
-* Compatibility: Confirmed compatibility with WordPress 7.1.
-* Compatibility: The WordPress admin menu icon continues to use the existing `add_menu_page()` icon implementation because the new WordPress Icon Registration API is not consumed by that API.
-* Compatibility: Verified the plugin produces no PHP warnings, notices, or deprecation messages on PHP 8.1, 8.2, 8.3, or 8.4 across activation, administration, redirects, REST API requests, WP-CLI commands, cron processing, and uninstall.
-* Dev: `Affiliate_Link_Post_Type::upsert_link()` now handles explicit click counts consistently across the admin UI, REST API, WP-CLI, and CSV/JSON import paths.
-* Dev: Removed duplicated click-count update logic from the import implementation by consolidating it into `Affiliate_Link_Post_Type::upsert_link()`.
-* Dev: Extracted shared modal open/close and keyboard focus-trap behaviour into `kitgenix-admin-components.js` for reuse by the Edit Link modal and other Kitgenix UI components.
-* Dev: Added the `kitgenix_affiliate_max_import_items` filter for controlling the maximum number of rows processed by an individual import.
-* Dev: Added the `kitgenix_affiliate_list_records_limit` filter for controlling maximum REST/WP-CLI link-record loads.
-* Dev: Refreshed the Kitgenix logo, favicon, and WordPress.org listing assets, including plugin icons and banners, using the current brand asset set.
-* Dev: Removed an unused CSS rule left over from the Log tab's previous plain-text layout.
-* Documentation: Regenerated the plugin's `.pot` translation template, which had fallen several releases behind the current interface.
-* Documentation: Expanded the readme Security & Privacy section to document the click-analytics data stored by the plugin.
-* Documentation: Expanded the readme Uninstall section to document exactly which settings, logs, health-check data, analytics-related state, and transients are removed from each site under the applicable uninstall configuration.
+Full release history is available in the plugin's `CHANGELOG.md` file.

@@ -176,6 +176,17 @@
 }
 
 /* ----------------------------------------------------------------
+   Destination History panel on the Edit Link screen
+----------------------------------------------------------------- */
+.kitgenix-affiliate-history-table td {
+  vertical-align: top;
+}
+
+.kitgenix-affiliate-history-change .kitgenix-code {
+  word-break: break-all;
+}
+
+/* ----------------------------------------------------------------
    Modal – Edit Link form inside the modal body
 ----------------------------------------------------------------- */
 #kitgenix-affiliate-edit-modal .kitgenix-modal-dialog {

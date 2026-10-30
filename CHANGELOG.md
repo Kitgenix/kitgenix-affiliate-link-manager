@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.2.0 – 30 October 2026
+
+- **Fix:** Sequential rotation could stick to one destination on sites running a persistent object cache (Redis, Memcached). Clicks are counted with an atomic SQL update that bypasses WordPress's post meta cache, so `get_click_count()` could keep returning a stale value and `clicks % pool_size` kept choosing the same URL. The post's meta cache is now cleared immediately after each atomic click update.
+- **Fix:** The network-wide click total (shown on the Links table and dashboard) could drift under concurrent traffic. It was previously read, incremented in PHP and written back as a single option, which could lose a click when two redirects landed at the same time. It's now updated with an atomic SQL increment on the option row itself, the same approach already used for each link's own click count.
+- **Security/Improved:** Redirects are no longer cacheable by page caches and CDNs. A cached redirect would freeze rotation, scheduling and expiry at whatever destination was resolved on the first hit, skip click counting on every later visit, and let search engines index the short `/go/` URL. Redirect responses now send `Cache-Control: private, no-store, no-cache, max-age=0, must-revalidate` and `X-Robots-Tag: noindex, nofollow`, define the `DONOTCACHEPAGE`/`DONOTCACHEDB` constants several page-cache plugins (WP Super Cache, W3 Total Cache, Cache Enabler, Breeze and others) check directly, and exclude the redirect prefix from WP Rocket via its `rocket_cache_reject_uri` filter. Disable with the new `kitgenix_affiliate_redirect_no_cache` filter if a site has a reason to cache redirects.
+- **New:** Added an Affiliate Link picker to the block editor. Choose "Affiliate link" from the rich-text toolbar's More menu to search saved links by name or slug and insert their branded short URL. The link's `rel` value is applied automatically, with an optional "Open in new tab" toggle. If no text is selected, the link name is inserted as the anchor text.
+- **New:** Added `GET /links/picker` to the REST API. It is a lightweight name/slug search for the editor picker, available to users with `edit_posts` (filterable via `kitgenix_affiliate_picker_capability`). It returns names and short URLs only, never destination URLs.
+- **New:** Added Destination History. Every destination change, including the original address when a link is created, is recorded with who made it, when, and where it came from (Admin, REST API, WP-CLI, Import, Duplicate or Restore). Up to 50 entries are kept per link, filterable via `kitgenix_affiliate_destination_history_limit`.
+- **New:** The Edit Link screen now has a Destination History panel with one-click "Restore previous" and "Restore original" actions. A new "History" row action on the Links table opens it.
+- **New:** Added `GET /links/{id}/history` and `POST /links/{id}/history/{entry}/restore` to the REST API.
+- **New:** Added `history` and `restore-destination` WP-CLI subcommands.
+- **Improved:** Destination restores are recorded in the Log tab.
+- **Fix:** The shared "kitgenix" icon collection/icon was registered unconditionally on `init`, so on a site running more than one Kitgenix plugin, every plugin after the first to load triggered an "Icon collection is already registered" notice. It is now only registered if not already present.
+- **Improved:** Raised the minimum PHP version to 8.2 (`Requires PHP: 8.2`). The activation check now also blocks activation on PHP versions below 8.2.
+- **Improved:** Tested up to WordPress 7.4, and reviewed for compatibility with PHP 8.2 to 8.5. The full codebase passes syntax checks on PHP 8.5 and a PHPCompatibility scan for PHP 8.2–8.5, and uses no dynamic properties or functions deprecated in PHP 8.2–8.5.
+- **Dev:** Removed the PluginScore verification code from the readme, as Kitgenix Plugin Score has been discontinued.
+- **Dev:** Bumped the version to 2.2.0 across the plugin.
+- **Documentation:** Shortened the readme's Description section and moved the detailed feature write-ups into a new Other Notes section, so the plugin directory no longer truncates the Description for exceeding the 2,500-character limit.
+- **Documentation:** Regenerated the `.pot` translation template for 2.2.0.
+- **Documentation:** The readme changelog now lists only the current release. The full release history is in `CHANGELOG.md`.
+
+## 2.1.2 – 13 October 2026
+
+- **Fix:** Bump version to 2.1.2 across the plugin.
+
+## 2.1.1 – 13 October 2026
+
+- **Fix:** Updated PluginScore Verification code.
+
 ## 2.1.0 – 13 October 2026
 
 - **New:** Added a configurable log auto-delete setting (7/14/30 days) to automatically remove old event log entries.

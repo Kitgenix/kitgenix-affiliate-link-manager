@@ -180,6 +180,12 @@ final class Event_Log {
                 'action'   => __( 'None – informational only.', 'kitgenix-affiliate-link-manager' ),
             ],
 
+            'destination_restored' => [
+                'category' => 'destination-restored',
+                'note'     => __( 'A link destination was restored to an earlier address from its destination history.', 'kitgenix-affiliate-link-manager' ),
+                'action'   => __( 'None – informational only. The link\'s Destination History lists who made each change.', 'kitgenix-affiliate-link-manager' ),
+            ],
+
             // Likely false positive – cached/stale admin page
             'nonce_invalid' => [
                 'category' => 'cached-or-expired-page',

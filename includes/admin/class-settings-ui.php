@@ -7,6 +7,7 @@ use KitgenixAffiliateLinkManager\Core\Affiliate_Link_Post_Type;
 use KitgenixAffiliateLinkManager\Core\Analytics;
 use KitgenixAffiliateLinkManager\Core\Event_Log;
 use KitgenixAffiliateLinkManager\Core\Health_Checks;
+use KitgenixAffiliateLinkManager\Core\Link_History;
 use KitgenixAffiliateLinkManager\Core\Settings;
 
 class Settings_UI {
@@ -26,6 +27,7 @@ class Settings_UI {
         \add_action( 'admin_post_kitgenix_affiliate_link_delete', [ __CLASS__, 'handle_link_delete' ] );
         \add_action( 'admin_post_kitgenix_affiliate_link_duplicate', [ __CLASS__, 'handle_link_duplicate' ] );
         \add_action( 'admin_post_kitgenix_affiliate_link_reset_clicks', [ __CLASS__, 'handle_link_reset_clicks' ] );
+        \add_action( 'admin_post_kitgenix_affiliate_link_restore_destination', [ __CLASS__, 'handle_link_restore_destination' ] );
         \add_action( 'admin_post_kitgenix_affiliate_link_bulk', [ __CLASS__, 'handle_link_bulk' ] );
         \add_action( 'admin_post_kitgenix_affiliate_link_check_health', [ __CLASS__, 'handle_link_check_health' ] );
         \add_action( 'admin_post_kitgenix_affiliate_run_health_checks_now', [ __CLASS__, 'handle_run_health_checks_now' ] );
@@ -405,7 +407,7 @@ class Settings_UI {
             return;
         }
 
-        $ver = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.0.0';
+        $ver = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.2.0';
         $base_dir = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_DIR' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_DIR : '';
         $admin_css_file = $base_dir ? $base_dir . 'assets/css/admin.css' : '';
         $admin_js_file = $base_dir ? $base_dir . 'assets/js/admin.js' : '';
@@ -439,6 +441,98 @@ class Settings_UI {
             . '</div>';
     }
 
+    private static function render_link_history_panel( int $post_id, array $action_return_args ): void {
+        if ( $post_id <= 0 ) {
+            return;
+        }
+
+        $entries     = Link_History::get_entries( $post_id );
+        $time_format = (string) \get_option( 'date_format' ) . ' ' . (string) \get_option( 'time_format' );
+
+        echo '<div class="kitgenix-card" id="kitgenix-affiliate-destination-history" data-kitgenix-collapsible>'
+            . '<button type="button" class="kitgenix-collapsible-trigger" aria-expanded="true">'
+            . '<span class="kitgenix-card-head-main">'
+            . '<span class="kitgenix-card-head-text">'
+            . '<span class="kitgenix-collapsible-title">' . \esc_html__( 'Destination History', 'kitgenix-affiliate-link-manager' ) . '</span>'
+            . '<span class="kitgenix-collapsible-desc">' . \esc_html__( 'Who changed this link\'s destination and when. Restore an earlier address if a change needs undoing.', 'kitgenix-affiliate-link-manager' ) . '</span>'
+            . '</span>'
+            . '</span>'
+            . '<svg class="kitgenix-collapsible-chevron" width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            . '</button>';
+
+        echo '<div class="kitgenix-collapsible-panel"><div class="kitgenix-card-body">';
+
+        if ( empty( $entries ) ) {
+            echo '<p class="kitgenix-muted">' . \esc_html__( 'No destination changes recorded yet. Changes are tracked from now on, including the next time this link\'s destination is updated.', 'kitgenix-affiliate-link-manager' ) . '</p>';
+            echo '</div></div></div>'; // .kitgenix-card-body, .kitgenix-collapsible-panel, .kitgenix-card
+            return;
+        }
+
+        echo '<div class="kitgenix-table-wrap"><table class="kitgenix-table kitgenix-affiliate-history-table"><thead><tr>'
+            . '<th>' . \esc_html__( 'When', 'kitgenix-affiliate-link-manager' ) . '</th>'
+            . '<th>' . \esc_html__( 'Changed by', 'kitgenix-affiliate-link-manager' ) . '</th>'
+            . '<th>' . \esc_html__( 'Change', 'kitgenix-affiliate-link-manager' ) . '</th>'
+            . '<th class="kitgenix-table-actions-col"><span class="screen-reader-text">' . \esc_html__( 'Actions', 'kitgenix-affiliate-link-manager' ) . '</span></th>'
+            . '</tr></thead><tbody>';
+
+        foreach ( $entries as $entry ) {
+            $time = isset( $entry['time'] ) ? (int) $entry['time'] : 0;
+            $when = $time > 0 ? (string) \wp_date( $time_format, $time ) : \__( 'Unknown time', 'kitgenix-affiliate-link-manager' );
+            $from = (string) ( $entry['from'] ?? '' );
+            $to   = (string) ( $entry['to'] ?? '' );
+
+            if ( $from === '' ) {
+                $change = '<span class="kitgenix-muted">' . \esc_html__( 'Link created with', 'kitgenix-affiliate-link-manager' ) . '</span> '
+                    . '<span class="kitgenix-code">' . \esc_html( $to ) . '</span>';
+            } else {
+                $change = '<span class="kitgenix-code">' . \esc_html( $from ) . '</span>'
+                    . ' <span class="kitgenix-muted" aria-hidden="true">&rarr;</span>'
+                    . '<span class="screen-reader-text">' . \esc_html__( 'changed to', 'kitgenix-affiliate-link-manager' ) . '</span> '
+                    . '<span class="kitgenix-code">' . \esc_html( $to ) . '</span>';
+            }
+
+            $action = '';
+            if ( Link_History::can_restore( $post_id, $entry ) ) {
+                $restore_url = \wp_nonce_url(
+                    \add_query_arg(
+                        array_merge(
+                            [
+                                'action'  => 'kitgenix_affiliate_link_restore_destination',
+                                'link_id' => $post_id,
+                                'entry'   => (string) $entry['id'],
+                            ],
+                            $action_return_args
+                        ),
+                        \admin_url( 'admin-post.php' )
+                    ),
+                    'kitgenix_affiliate_link_restore_destination',
+                    'nonce'
+                );
+                $restore_label = $from === ''
+                    ? \__( 'Restore original', 'kitgenix-affiliate-link-manager' )
+                    : \__( 'Restore previous', 'kitgenix-affiliate-link-manager' );
+                $confirm = \sprintf(
+                    /* translators: %s: destination URL that will be restored. */
+                    \__( 'Change this link\'s destination back to %s?', 'kitgenix-affiliate-link-manager' ),
+                    Link_History::get_restore_target( $entry )
+                );
+                $action = '<a href="' . \esc_url( $restore_url ) . '" onclick="return confirm(\'' . \esc_js( $confirm ) . '\');">' . \esc_html( $restore_label ) . '</a>';
+            }
+
+            echo '<tr>'
+                . '<td>' . \esc_html( $when ) . '</td>'
+                . '<td>' . \esc_html( Link_History::get_actor_label( $entry ) )
+                . ' <span class="kitgenix-badge neutral">' . \esc_html( Link_History::get_source_label( (string) ( $entry['source'] ?? '' ) ) ) . '</span></td>'
+                . '<td class="kitgenix-affiliate-history-change">' . $change . '</td>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts above.
+                . '<td class="kitgenix-table-actions-col"><div class="kitgenix-table-actions">' . $action . '</div></td>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Built from escaped parts above.
+                . '</tr>';
+        }
+
+        echo '</tbody></table></div>';
+        echo '</div></div>'; // .kitgenix-card-body, .kitgenix-collapsible-panel
+        echo '</div>'; // .kitgenix-card
+    }
+
     private static function render_admin_notices(): void {
         \settings_errors();
 
@@ -446,6 +540,12 @@ class Settings_UI {
         $saved = isset( $_GET['kitgenix_saved'] ) ? (int) $_GET['kitgenix_saved'] : 0;
         if ( $saved ) {
             self::notice( __( 'Link saved.', 'kitgenix-affiliate-link-manager' ), 'success' );
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $restored = isset( $_GET['kitgenix_restored'] ) ? (int) $_GET['kitgenix_restored'] : 0;
+        if ( $restored ) {
+            self::notice( __( 'Destination restored.', 'kitgenix-affiliate-link-manager' ), 'success' );
         }
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -691,7 +791,7 @@ class Settings_UI {
             }
         }
 
-        $ver = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.0.0';
+        $ver = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.2.0';
 
         self::render_admin_notices();
 
@@ -1123,6 +1223,7 @@ class Settings_UI {
 
         if ( $is_edit ) {
             self::render_link_analytics_panel( $edit_id );
+            self::render_link_history_panel( $edit_id, $action_return_args );
         }
 
         echo '</div>'; // .kitgenix-card
@@ -1696,6 +1797,7 @@ class Settings_UI {
                 . ' data-clicks="' . \esc_attr( (string) $clicks ) . '"'
                 . ' data-delete-url="' . \esc_attr( $delete_url ) . '"'
                 . '>' . \esc_html__( 'Edit', 'kitgenix-affiliate-link-manager' ) . '</a>'
+                . '<a href="' . \esc_url( $edit_url ) . '">' . \esc_html__( 'History', 'kitgenix-affiliate-link-manager' ) . '</a>'
                 . '<a href="' . \esc_url( $duplicate_url ) . '">' . \esc_html__( 'Duplicate', 'kitgenix-affiliate-link-manager' ) . '</a>'
                 . '<a href="' . \esc_url( $check_health_url ) . '">' . \esc_html__( 'Check now', 'kitgenix-affiliate-link-manager' ) . '</a>'
                 . '<a href="' . \esc_url( $reset_url ) . '" onclick="return confirm(\'' . \esc_js( \__( 'Reset click count to 0?', 'kitgenix-affiliate-link-manager' ) ) . '\');">' . \esc_html__( 'Reset clicks', 'kitgenix-affiliate-link-manager' ) . '</a>'
@@ -2293,6 +2395,60 @@ class Settings_UI {
 
         $url = \add_query_arg( [ 'kitgenix_reset' => 1 ], self::get_links_tab_url( $return_args ) );
         \wp_safe_redirect( $url );
+        exit;
+    }
+
+    public static function handle_link_restore_destination(): void {
+        if ( ! self::user_can_manage_links() ) {
+            \wp_die( \esc_html__( 'Forbidden', 'kitgenix-affiliate-link-manager' ) );
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $nonce = isset( $_GET['nonce'] ) ? \sanitize_text_field( \wp_unslash( $_GET['nonce'] ) ) : '';
+        if ( '' === $nonce ) {
+            self::log_nonce_invalid( 'link-destination-restore' );
+            \wp_die( \esc_html__( 'Invalid nonce', 'kitgenix-affiliate-link-manager' ) );
+        }
+        if ( ! \wp_verify_nonce( $nonce, 'kitgenix_affiliate_link_restore_destination' ) ) {
+            self::log_nonce_invalid( 'link-destination-restore' );
+            \wp_die( \esc_html__( 'Invalid nonce', 'kitgenix-affiliate-link-manager' ) );
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $link_id = isset( $_GET['link_id'] ) ? (int) $_GET['link_id'] : 0;
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $entry_id = isset( $_GET['entry'] ) ? \sanitize_key( \wp_unslash( $_GET['entry'] ) ) : '';
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $return_state = self::get_links_list_state( $_GET, 'return_' );
+        $return_args = [
+            'kitgenix_action' => 'edit',
+            'link_id'         => $link_id,
+            'orderby'         => $return_state['orderby'],
+            'order'           => $return_state['order'],
+        ];
+        if ( $return_state['s'] !== '' ) {
+            $return_args['s'] = $return_state['s'];
+        }
+        if ( $return_state['campaign_group'] !== '' ) {
+            $return_args['campaign_group'] = $return_state['campaign_group'];
+        }
+        if ( $return_state['campaign_tag'] !== '' ) {
+            $return_args['campaign_tag'] = $return_state['campaign_tag'];
+        }
+        if ( $return_state['paged'] > 1 ) {
+            $return_args['paged'] = $return_state['paged'];
+        }
+
+        $result = Link_History::restore( $link_id, $entry_id );
+
+        $base_url = self::get_links_tab_url( $return_args );
+        if ( $result instanceof \WP_Error ) {
+            \wp_safe_redirect( \add_query_arg( [ 'kitgenix_error' => $result->get_error_message() ], $base_url ) );
+            exit;
+        }
+
+        \wp_safe_redirect( \add_query_arg( [ 'kitgenix_restored' => 1 ], $base_url ) );
         exit;
     }
 

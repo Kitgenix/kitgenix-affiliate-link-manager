@@ -51,6 +51,43 @@ final class Rest_API {
 
         \register_rest_route(
             self::NAMESPACE,
+            '/links/picker',
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [ __CLASS__, 'picker_search' ],
+                'permission_callback' => [ __CLASS__, 'picker_permission_callback' ],
+                'args'                => [
+                    'search' => [
+                        'type'              => 'string',
+                        'default'           => '',
+                        'sanitize_callback' => 'sanitize_text_field',
+                    ],
+                ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/links/(?P<id>\d+)/history',
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [ __CLASS__, 'get_link_history' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/links/(?P<id>\d+)/history/(?P<entry>[a-z0-9]+)/restore',
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [ __CLASS__, 'restore_link_destination' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
             '/links/(?P<id>\d+)',
             [
                 [
@@ -122,7 +159,7 @@ final class Rest_API {
         );
     }
 
-    private static function get_manage_capability(): string {
+    public static function get_manage_capability(): string {
         $capability = class_exists( 'WooCommerce' ) ? 'manage_woocommerce' : 'manage_options';
         if ( ! \current_user_can( $capability ) && \current_user_can( 'manage_options' ) ) {
             $capability = 'manage_options';
@@ -141,6 +178,24 @@ final class Rest_API {
         return new \WP_Error(
             'kitgenix_affiliate_rest_forbidden',
             \__( 'Sorry, you are not allowed to manage affiliate links.', 'kitgenix-affiliate-link-manager' ),
+            [ 'status' => $status ]
+        );
+    }
+
+    /**
+     * The block editor link picker only exposes names and public short URLs, so anyone who
+     * can write posts may use it – managing links still requires the manage capability.
+     */
+    public static function picker_permission_callback() {
+        $capability = (string) \apply_filters( 'kitgenix_affiliate_picker_capability', 'edit_posts' );
+        if ( \current_user_can( $capability !== '' ? $capability : 'edit_posts' ) ) {
+            return true;
+        }
+
+        $status = function_exists( 'rest_authorization_required_code' ) ? \rest_authorization_required_code() : 403;
+        return new \WP_Error(
+            'kitgenix_affiliate_rest_forbidden',
+            \__( 'Sorry, you are not allowed to insert affiliate links.', 'kitgenix-affiliate-link-manager' ),
             [ 'status' => $status ]
         );
     }
@@ -394,6 +449,49 @@ final class Rest_API {
         }
 
         Health_Checks::run_single_check( (int) $link->ID );
+
+        return new \WP_REST_Response( Affiliate_Link_Post_Type::get_link_record( (int) $link->ID ), 200 );
+    }
+
+    public static function picker_search( \WP_REST_Request $request ) {
+        return new \WP_REST_Response(
+            [ 'items' => Affiliate_Link_Post_Type::search_picker_links( (string) $request->get_param( 'search' ) ) ],
+            200
+        );
+    }
+
+    public static function get_link_history( \WP_REST_Request $request ) {
+        $link = self::get_link_from_request( $request );
+        if ( $link instanceof \WP_Error ) {
+            return $link;
+        }
+
+        $items = [];
+        foreach ( Link_History::get_entries( (int) $link->ID ) as $entry ) {
+            $items[] = Link_History::format_entry_for_api( (int) $link->ID, $entry );
+        }
+
+        return new \WP_REST_Response(
+            [
+                'id'              => (int) $link->ID,
+                'destination_url' => Affiliate_Link_Post_Type::get_destination_url( (int) $link->ID ),
+                'items'           => $items,
+            ],
+            200
+        );
+    }
+
+    public static function restore_link_destination( \WP_REST_Request $request ) {
+        $link = self::get_link_from_request( $request );
+        if ( $link instanceof \WP_Error ) {
+            return $link;
+        }
+
+        $result = Link_History::restore( (int) $link->ID, (string) $request['entry'] );
+        if ( $result instanceof \WP_Error ) {
+            $status = $result->get_error_code() === 'kitgenix_affiliate_history_not_found' ? 404 : 400;
+            return new \WP_Error( $result->get_error_code(), $result->get_error_message(), [ 'status' => $status ] );
+        }
 
         return new \WP_REST_Response( Affiliate_Link_Post_Type::get_link_record( (int) $link->ID ), 200 );
     }

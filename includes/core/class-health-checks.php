@@ -541,7 +541,7 @@ final class Health_Checks {
             'redirection'        => 0,
             'limit_response_size'=> 1024,
             'reject_unsafe_urls' => true,
-            'user-agent'         => 'Kitgenix Affiliate Link Manager/' . ( defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.0.0' ) . '; ' . \home_url( '/' ),
+            'user-agent'         => 'Kitgenix Affiliate Link Manager/' . ( defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.2.0' ) . '; ' . \home_url( '/' ),
         ];
 
         $response = \wp_remote_head( $url, $args );

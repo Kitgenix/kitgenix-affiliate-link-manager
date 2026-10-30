@@ -12,6 +12,7 @@ class Loader {
         Health_Checks::init();
         Event_Log::init();
         Rest_API::init();
+        Block_Editor::init();
 
         if ( class_exists( __NAMESPACE__ . '\\CLI_Command' ) ) {
             CLI_Command::init();

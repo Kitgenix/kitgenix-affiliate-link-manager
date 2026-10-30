@@ -11,6 +11,31 @@ class Redirector {
         \add_action( 'init', [ __CLASS__, 'add_rewrite' ] );
         \add_filter( 'query_vars', [ __CLASS__, 'add_query_vars' ] );
         \add_action( 'template_redirect', [ __CLASS__, 'maybe_redirect' ] );
+        \add_filter( 'rocket_cache_reject_uri', [ __CLASS__, 'exclude_from_wp_rocket' ] );
+    }
+
+    /**
+     * Keep WP Rocket from caching redirect responses, which would otherwise freeze
+     * rotation/scheduling/expiry at whatever destination was resolved on the first hit
+     * and stop click counting from running at all on later visits.
+     *
+     * @param string[] $patterns
+     * @return string[]
+     */
+    public static function exclude_from_wp_rocket( array $patterns ): array {
+        $prefix = \trim( (string) Settings::get_prefix(), "/ \t\n\r\0\x0B" );
+        if ( $prefix === '' ) {
+            $prefix = 'go';
+        }
+
+        $patterns[] = '/' . \preg_quote( $prefix, '/' ) . '/(.*)$';
+
+        /**
+         * Filter the WP Rocket cache-exclusion regex patterns for the redirect prefix.
+         *
+         * @param string[] $patterns
+         */
+        return (array) \apply_filters( 'kitgenix_affiliate_rocket_cache_reject_uri', $patterns );
     }
 
     public static function add_query_vars( array $vars ): array {
@@ -138,6 +163,8 @@ class Redirector {
 
         Affiliate_Link_Post_Type::increment_clicks( $post_id );
 
+        self::send_no_cache_headers();
+
         /**
          * Action fired just before redirecting for an affiliate link.
          *
@@ -158,6 +185,33 @@ class Redirector {
         }
         \wp_safe_redirect( $destination, $status );
         exit;
+    }
+
+    /**
+     * Stop page caches and CDNs from caching a redirect response. A cached 30x would
+     * freeze rotation/scheduling/expiry at whatever destination was resolved on the
+     * first hit, skip click counting on every later visit, and let search engines
+     * index the short `/go/` URL under the Cloudflare APO / LiteSpeed Cache header
+     * convention, plus the DONOTCACHEPAGE/DONOTCACHEDB constants several page-cache
+     * plugins (WP Super Cache, W3 Total Cache, Cache Enabler, Breeze, …) check directly.
+     */
+    private static function send_no_cache_headers(): void {
+        if ( ! \apply_filters( 'kitgenix_affiliate_redirect_no_cache', true ) ) {
+            return;
+        }
+
+        if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+            define( 'DONOTCACHEPAGE', true );
+        }
+        if ( ! defined( 'DONOTCACHEDB' ) ) {
+            define( 'DONOTCACHEDB', true );
+        }
+
+        if ( ! \headers_sent() ) {
+            \nocache_headers();
+            \header( 'Cache-Control: private, no-store, no-cache, max-age=0, must-revalidate' );
+            \header( 'X-Robots-Tag: noindex, nofollow' );
+        }
     }
 
     private static function render_404(): void {

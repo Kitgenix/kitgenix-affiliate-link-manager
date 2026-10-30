@@ -8,10 +8,10 @@
  * Author Support URI: https://kitgenix.com/plugins/kitgenix-affiliate-link-manager/support
  * Feature Request URI: https://kitgenix.com/plugins/kitgenix-affiliate-link-manager/feature-request
  * Description:       Manage affiliate short links, branded redirects, and click tracking from one WordPress dashboard.
- * Version:           2.1.2
+ * Version:           2.2.0
  * Requires at least: 6.0
- * Tested up to:      7.1
- * Requires PHP:      8.1
+ * Tested up to:      7.4
+ * Requires PHP:      8.2
  * Author:            Kitgenix
  * Author URI:        https://kitgenix.com/
  * Donate link:       https://www.paypal.com/donate/?hosted_button_id=KALF36K6JJ9B2
@@ -101,16 +101,21 @@ if ( ! function_exists( 'kitgenix_affiliate_link_manager_register_icons' ) ) {
             return;
         }
 
-        wp_register_icon_collection(
-            'kitgenix',
-            [
-                'label'       => __( 'Kitgenix', 'kitgenix-affiliate-link-manager' ),
-                'description' => __( 'Brand icons shared across Kitgenix plugins.', 'kitgenix-affiliate-link-manager' ),
-            ]
-        );
+        // Several Kitgenix plugins share this same collection/icon slug; only
+        // the first one to run on `init` should register it, or every other
+        // active Kitgenix plugin triggers an "already registered" notice.
+        if ( ! WP_Icon_Collections_Registry::get_instance()->is_registered( 'kitgenix' ) ) {
+            wp_register_icon_collection(
+                'kitgenix',
+                [
+                    'label'       => __( 'Kitgenix', 'kitgenix-affiliate-link-manager' ),
+                    'description' => __( 'Brand icons shared across Kitgenix plugins.', 'kitgenix-affiliate-link-manager' ),
+                ]
+            );
+        }
 
         $icon_path = dirname( __FILE__ ) . '/assets/images/logos/kitgenix-wordpress-admin-menu-favicon.svg';
-        if ( is_readable( $icon_path ) ) {
+        if ( is_readable( $icon_path ) && ! WP_Icons_Registry::get_instance()->is_registered( 'kitgenix/mark' ) ) {
             wp_register_icon(
                 'kitgenix/mark',
                 [
@@ -664,7 +669,7 @@ if ( ! function_exists( 'kitgenix_affiliate_link_manager_register_admin_ui_style
             return;
         }
 
-        $ver      = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.0.0';
+        $ver      = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.2.0';
         $css_file = plugin_dir_path( __FILE__ ) . 'assets/css/kitgenix-admin-ui.css';
         $css_ver  = file_exists( $css_file ) ? (string) filemtime( $css_file ) : $ver;
 
@@ -690,7 +695,7 @@ add_action( 'admin_enqueue_scripts', function ( string $hook_suffix ): void {
         return;
     }
 
-    $ver = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.0.0';
+    $ver = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.2.0';
     wp_register_style( 'kitgenix-hub', plugins_url( 'assets/css/kitgenix-hub.css', __FILE__ ), [], $ver );
     wp_enqueue_style( 'kitgenix-hub' );
 
@@ -702,7 +707,7 @@ add_action( 'admin_enqueue_scripts', function ( string $hook_suffix ): void {
  * Constants (guarded)
  */
 if ( ! defined( 'KitgenixAffiliateLinkManager_Version' ) ) {
-    define( 'KitgenixAffiliateLinkManager_Version', '2.1.2' );
+    define( 'KitgenixAffiliateLinkManager_Version', '2.2.0' );
 }
 if ( ! defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ) {
     define( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION', KitgenixAffiliateLinkManager_Version );
@@ -728,11 +733,13 @@ if ( ! defined( 'KitgenixAffiliateLinkManager_Includes_Path' ) ) {
  */
 require_once KitgenixAffiliateLinkManager_Includes_Path . 'core/class-settings.php';
 require_once KitgenixAffiliateLinkManager_Includes_Path . 'core/class-event-log.php';
+require_once KitgenixAffiliateLinkManager_Includes_Path . 'core/class-link-history.php';
 require_once KitgenixAffiliateLinkManager_Includes_Path . 'core/class-affiliate-link-post-type.php';
 require_once KitgenixAffiliateLinkManager_Includes_Path . 'core/class-analytics.php';
 require_once KitgenixAffiliateLinkManager_Includes_Path . 'core/class-redirector.php';
 require_once KitgenixAffiliateLinkManager_Includes_Path . 'core/class-health-checks.php';
 require_once KitgenixAffiliateLinkManager_Includes_Path . 'core/class-rest-api.php';
+require_once KitgenixAffiliateLinkManager_Includes_Path . 'core/class-block-editor.php';
 require_once KitgenixAffiliateLinkManager_Includes_Path . 'core/class-loader.php';
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
     require_once KitgenixAffiliateLinkManager_Includes_Path . 'core/class-cli-command.php';
@@ -768,7 +775,7 @@ add_action( 'plugins_loaded', function () {
  * Activation: environment checks + rewrite flush
  */
 register_activation_hook( __FILE__, function ( bool $network_wide = false ) {
-    $min_php = '8.1';
+    $min_php = '8.2';
     $min_wp  = '6.0';
 
     if ( version_compare( PHP_VERSION, $min_php, '<' ) || version_compare( get_bloginfo( 'version' ), $min_wp, '<' ) ) {

@@ -425,6 +425,85 @@ class CLI_Command extends \WP_CLI_Command {
     }
 
     /**
+     * Show who changed an affiliate link's destination and when (newest first).
+     *
+     * ## OPTIONS
+     *
+     * <identifier>
+     * : The link ID or slug.
+     *
+     * [--by=<by>]
+     * : Lookup strategy: auto, id, or slug.
+     * ---
+     * default: auto
+     * ---
+     *
+     * [--format=<format>]
+     * : Output format.
+     * ---
+     * default: table
+     * options:
+     *   - table
+     *   - json
+     *   - csv
+     * ---
+     */
+    public function history( array $args, array $assoc_args ): void {
+        $post    = $this->get_link_or_error( (string) $args[0], (string) Utils\get_flag_value( $assoc_args, 'by', 'auto' ) );
+        $entries = [];
+        foreach ( Link_History::get_entries( (int) $post->ID ) as $entry ) {
+            $entries[] = Link_History::format_entry_for_api( (int) $post->ID, $entry );
+        }
+
+        if ( empty( $entries ) ) {
+            WP_CLI::line( __( 'No destination changes recorded yet.', 'kitgenix-affiliate-link-manager' ) );
+            return;
+        }
+
+        Utils\format_items(
+            (string) Utils\get_flag_value( $assoc_args, 'format', 'table' ),
+            $entries,
+            [ 'id', 'changed_at', 'user_name', 'source', 'from', 'to', 'can_restore' ]
+        );
+    }
+
+    /**
+     * Restore an affiliate link's destination from an entry in its destination history.
+     *
+     * Restores the entry's previous address, or the original address for the entry
+     * recorded when the link was created.
+     *
+     * ## OPTIONS
+     *
+     * <identifier>
+     * : The link ID or slug.
+     *
+     * <entry>
+     * : The history entry ID (see `wp kitgenix-affiliate link history`).
+     *
+     * [--by=<by>]
+     * : Lookup strategy: auto, id, or slug.
+     * ---
+     * default: auto
+     * ---
+     */
+    public function restore_destination( array $args, array $assoc_args ): void {
+        $post   = $this->get_link_or_error( (string) $args[0], (string) Utils\get_flag_value( $assoc_args, 'by', 'auto' ) );
+        $result = Link_History::restore( (int) $post->ID, (string) ( $args[1] ?? '' ) );
+        if ( $result instanceof \WP_Error ) {
+            WP_CLI::error( $result->get_error_message() );
+        }
+
+        WP_CLI::success(
+            sprintf(
+                /* translators: %s: restored destination URL. */
+                __( 'Destination restored to %s', 'kitgenix-affiliate-link-manager' ),
+                Affiliate_Link_Post_Type::get_destination_url( (int) $post->ID )
+            )
+        );
+    }
+
+    /**
      * Move an affiliate link to the Trash.
      *
      * ## OPTIONS
