@@ -395,7 +395,6 @@ class Settings_UI {
     }
 
     public static function enqueue_assets( string $hook_suffix ): void {
-        // Only enqueue on our page.
         if ( self::$page_hook && $hook_suffix !== self::$page_hook ) {
             return;
         }
