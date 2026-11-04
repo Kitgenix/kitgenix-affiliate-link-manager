@@ -515,11 +515,6 @@ class Affiliate_Link_Post_Type {
         return isset( $group_terms[0] ) ? $group_terms[0] : null;
     }
 
-    public static function get_primary_group_slug( int $post_id ): string {
-        $group_term = self::get_primary_group_term( $post_id );
-        return $group_term instanceof \WP_Term ? (string) $group_term->slug : '';
-    }
-
     /**
      * @return string[]
      */
@@ -532,23 +527,6 @@ class Affiliate_Link_Post_Type {
      */
     public static function get_tag_terms( int $post_id ): array {
         return self::get_terms_for_taxonomy( $post_id, self::TAXONOMY_TAG );
-    }
-
-    /**
-     * @return string[]
-     */
-    public static function get_tag_slugs( int $post_id ): array {
-        $tag_terms = self::get_tag_terms( $post_id );
-        $slugs = [];
-
-        foreach ( $tag_terms as $tag_term ) {
-            $slug = \sanitize_title( (string) $tag_term->slug );
-            if ( $slug !== '' ) {
-                $slugs[] = $slug;
-            }
-        }
-
-        return array_values( array_unique( $slugs ) );
     }
 
     public static function get_campaign_note( int $post_id ): string {

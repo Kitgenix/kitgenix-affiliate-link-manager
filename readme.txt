@@ -347,6 +347,11 @@ Adds a block editor affiliate link picker and destination change history with on
 
 == Changelog ==
 
+= Version to be confirmed (date to be confirmed) =
+
+* Dev: Removed several unreferenced internal helper methods left over from earlier refactors (`Settings::get_delete_data_on_uninstall()`, `Health_Checks::get_health_code()`, `Event_Log::get_log_text()`, `Affiliate_Link_Post_Type::get_primary_group_slug()`, `Affiliate_Link_Post_Type::get_tag_slugs()`) that were no longer called anywhere in the plugin.
+* Dev: Removed an unused duplicate brand icon file (`assets/images/logos/kitgenix-white-favixon.svg`, a typo'd duplicate of `kitgenix-white-favicon.svg`) and stray macOS `.DS_Store` files.
+
 = 2.2.0 (30 October 2026) =
 
 * Fix: Sequential rotation could stick to one destination on sites running a persistent object cache (Redis, Memcached), because an atomic click-count update bypassed WordPress's post meta cache. The cache is now cleared immediately after each click is recorded.

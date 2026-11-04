@@ -32,11 +32,6 @@ class Settings {
         return \in_array( $status, [ 301, 302, 307 ], true ) ? $status : 307;
     }
 
-    public static function get_delete_data_on_uninstall(): bool {
-        $settings = self::get_settings();
-        return ! empty( $settings['delete_data_on_uninstall'] );
-    }
-
     public static function get_links_per_page(): int {
         $settings = self::get_settings();
         $per_page = isset( $settings['links_per_page'] ) ? (int) $settings['links_per_page'] : 50;

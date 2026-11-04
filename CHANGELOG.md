@@ -1,5 +1,10 @@
 # Changelog
 
+## Version to be confirmed – date to be confirmed
+
+- **Dev:** Removed several unreferenced internal helper methods left over from earlier refactors (`Settings::get_delete_data_on_uninstall()`, `Health_Checks::get_health_code()`, `Event_Log::get_log_text()`, `Affiliate_Link_Post_Type::get_primary_group_slug()`, `Affiliate_Link_Post_Type::get_tag_slugs()`) that were no longer called anywhere in the plugin.
+- **Dev:** Removed an unused duplicate brand icon file (`assets/images/logos/kitgenix-white-favixon.svg`, a typo'd duplicate of `kitgenix-white-favicon.svg`) and stray macOS `.DS_Store` files.
+
 ## 2.2.0 – 30 October 2026
 
 - **Fix:** Sequential rotation could stick to one destination on sites running a persistent object cache (Redis, Memcached). Clicks are counted with an atomic SQL update that bypasses WordPress's post meta cache, so `get_click_count()` could keep returning a stale value and `clicks % pool_size` kept choosing the same URL. The post's meta cache is now cleared immediately after each atomic click update.

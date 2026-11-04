@@ -121,10 +121,6 @@ final class Health_Checks {
         return max( 0, (int) \get_post_meta( $post_id, self::META_REDIRECT_HOPS, true ) );
     }
 
-    public static function get_health_code( int $post_id ): string {
-        return \sanitize_key( (string) \get_post_meta( $post_id, self::META_CODE, true ) );
-    }
-
     public static function run_scheduled_checks(): void {
         $offset = max( 0, (int) \get_option( self::OPTION_CURSOR, 0 ) );
         $ids    = \get_posts(
