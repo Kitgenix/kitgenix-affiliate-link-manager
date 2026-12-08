@@ -505,3 +505,47 @@
   background: #6EC6FF;
   color: #071B3A;
 }
+
+/* Section headings ("Your plugins" / "More from Kitgenix") and the quiet
+   secondary links row on each card – Support forum / Leave a review sit as
+   text links so each card has one clear primary action. */
+.kitgenix-hub .kitgenix-hub-section-title {
+  margin: var(--kitgenix-space-6) 0 var(--kitgenix-space-3);
+  font-family: var(--kitgenix-font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--kitgenix-text-muted);
+}
+
+.kitgenix-hub .kitgenix-hub-section-title:first-child {
+  margin-top: 0;
+}
+
+.kitgenix-hub .kitgenix-card-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--kitgenix-space-3);
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.kitgenix-hub .kitgenix-card-links a {
+  color: var(--kitgenix-text-muted);
+  text-decoration: none;
+}
+
+.kitgenix-hub .kitgenix-card-links a:hover,
+.kitgenix-hub .kitgenix-card-links a:focus-visible {
+  color: var(--kitgenix-brand);
+  text-decoration: underline;
+}
+
+@media screen and (max-width: 782px) {
+  .kitgenix-hub .kitgenix-card-links {
+    margin-left: 0;
+    width: 100%;
+    justify-content: center;
+  }
+}

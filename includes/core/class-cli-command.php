@@ -10,6 +10,7 @@ class CLI_Command extends \WP_CLI_Command {
 
     public static function init(): void {
         WP_CLI::add_command( 'kitgenix-affiliate link', __CLASS__ );
+        WP_CLI::add_command( 'kitgenix-affiliate content', CLI_Content_Command::class );
     }
 
     private function get_link_or_error( string $identifier, string $lookup = 'auto' ): \WP_Post {
@@ -85,6 +86,17 @@ class CLI_Command extends \WP_CLI_Command {
         if ( array_key_exists( 'clicks', $assoc_args ) ) {
             $data['clicks'] = (string) $assoc_args['clicks'];
         }
+        $optional = [
+            'primary-weight' => 'primary_weight',
+            'geo-rules'      => 'geo_rules',
+            'keywords'       => 'keywords',
+            'click-id-param' => 'click_id_param',
+        ];
+        foreach ( $optional as $flag => $key ) {
+            if ( array_key_exists( $flag, $assoc_args ) ) {
+                $data[ $key ] = (string) $assoc_args[ $flag ];
+            }
+        }
 
         return $data;
     }
@@ -155,7 +167,7 @@ class CLI_Command extends \WP_CLI_Command {
     * : Optional fallback destination used before the start date or after expiry.
     *
     * [--rotation-mode=<mode>]
-    * : Rotation mode: none, sequential, or random.
+    * : Rotation mode: none, sequential, random, or weighted.
     *
     * [--rotation-destinations=<urls>]
     * : Additional rotation destinations separated by new lines or pipe characters.
@@ -177,6 +189,18 @@ class CLI_Command extends \WP_CLI_Command {
      *
      * [--clicks=<clicks>]
      * : Starting click count (useful when migrating from another shortlink tool).
+     *
+     * [--primary-weight=<weight>]
+     * : Weighted rotation: traffic share for the primary destination, e.g. 70. Give other destinations a weight inline, e.g. "https://example.com/b 30".
+     *
+     * [--geo-rules=<rules>]
+     * : Geo/device rules separated by new lines or " | ", e.g. "country: GB, IE => https://example.co.uk/ | os: ios => https://apps.apple.com/app/id1".
+     *
+     * [--keywords=<keywords>]
+     * : Auto-link keywords separated by commas or new lines.
+     *
+     * [--click-id-param=<param>]
+     * : Network sub-ID parameter that receives a unique click reference for conversion postbacks, e.g. subid.
      *
      * [--porcelain]
      * : Output only the new link ID.
@@ -236,7 +260,7 @@ class CLI_Command extends \WP_CLI_Command {
     * : Updated fallback URL.
     *
     * [--rotation-mode=<mode>]
-    * : Updated rotation mode: none, sequential, or random.
+    * : Updated rotation mode: none, sequential, random, or weighted.
     *
     * [--rotation-destinations=<urls>]
     * : Updated additional rotation destinations separated by new lines or pipe characters.
@@ -258,6 +282,18 @@ class CLI_Command extends \WP_CLI_Command {
      *
      * [--clicks=<clicks>]
      * : Set the click count to an exact value.
+     *
+     * [--primary-weight=<weight>]
+     * : Weighted rotation: traffic share for the primary destination, e.g. 70. Give other destinations a weight inline, e.g. "https://example.com/b 30".
+     *
+     * [--geo-rules=<rules>]
+     * : Geo/device rules separated by new lines or " | ", e.g. "country: GB, IE => https://example.co.uk/ | os: ios => https://apps.apple.com/app/id1".
+     *
+     * [--keywords=<keywords>]
+     * : Auto-link keywords separated by commas or new lines.
+     *
+     * [--click-id-param=<param>]
+     * : Network sub-ID parameter that receives a unique click reference for conversion postbacks, e.g. subid.
      */
     public function update( array $args, array $assoc_args ): void {
         $identifier = (string) $args[0];
@@ -781,5 +817,74 @@ class CLI_Command extends \WP_CLI_Command {
                 (int) $result['updated']
             )
         );
+    }
+
+    /**
+     * Show the destination test (rotation / geo) results for a link.
+     *
+     * ## OPTIONS
+     *
+     * <identifier>
+     * : The link ID or slug.
+     *
+     * [--by=<by>]
+     * : Lookup strategy: auto, id, or slug.
+     * ---
+     * default: auto
+     * ---
+     *
+     * [--format=<format>]
+     * : Output format: table, json, csv, or yaml.
+     * ---
+     * default: table
+     * ---
+     */
+    public function variants( array $args, array $assoc_args ): void {
+        $link   = $this->get_link_or_error( (string) ( $args[0] ?? '' ), (string) ( $assoc_args['by'] ?? 'auto' ) );
+        $report = Variant_Stats::get_link_report( (int) $link->ID );
+
+        Utils\format_items( (string) ( $assoc_args['format'] ?? 'table' ), $report, [ 'label', 'url', 'weight', 'clicks', 'conversions', 'conversion_rate', 'revenue' ] );
+
+        $verdict = Variant_Stats::build_verdict( $report );
+        WP_CLI::line( '' );
+        WP_CLI::line( $verdict['message'] );
+    }
+
+    /**
+     * Capture product details (title, description, price, rating, image) from a link's destination page once.
+     *
+     * ## OPTIONS
+     *
+     * <identifier>
+     * : The link ID or slug.
+     *
+     * [--by=<by>]
+     * : Lookup strategy: auto, id, or slug.
+     * ---
+     * default: auto
+     * ---
+     *
+     * [--overwrite]
+     * : Replace fields that already have a value.
+     *
+     * [--no-sideload]
+     * : Keep the remote image URL instead of copying the image into the media library.
+     *
+     * @subcommand fetch-product
+     */
+    public function fetch_product( array $args, array $assoc_args ): void {
+        $link   = $this->get_link_or_error( (string) ( $args[0] ?? '' ), (string) ( $assoc_args['by'] ?? 'auto' ) );
+        $result = Product_Display::fetch_and_save(
+            (int) $link->ID,
+            (bool) Utils\get_flag_value( $assoc_args, 'overwrite', false ),
+            (bool) Utils\get_flag_value( $assoc_args, 'sideload', true )
+        );
+
+        if ( $result instanceof \WP_Error ) {
+            WP_CLI::error( $result->get_error_message() );
+        }
+
+        WP_CLI::print_value( $result, [ 'format' => 'json' ] );
+        WP_CLI::success( __( 'Product details saved.', 'kitgenix-affiliate-link-manager' ) );
     }
 }

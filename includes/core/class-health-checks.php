@@ -280,6 +280,10 @@ final class Health_Checks {
             ],
             false
         );
+
+        if ( class_exists( Insights::class ) ) {
+            Insights::record_trend_snapshot( $counts, count( $ids ) );
+        }
     }
 
     /**
@@ -396,6 +400,10 @@ final class Health_Checks {
 
         foreach ( Affiliate_Link_Post_Type::get_rotation_destinations( $post_id ) as $destination ) {
             $destinations[] = $destination;
+        }
+
+        foreach ( Affiliate_Link_Post_Type::get_geo_rules( $post_id ) as $rule ) {
+            $destinations[] = (string) ( $rule['url'] ?? '' );
         }
 
         $clean = [];
@@ -537,7 +545,7 @@ final class Health_Checks {
             'redirection'        => 0,
             'limit_response_size'=> 1024,
             'reject_unsafe_urls' => true,
-            'user-agent'         => 'Kitgenix Affiliate Link Manager/' . ( defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.2.0' ) . '; ' . \home_url( '/' ),
+            'user-agent'         => 'Kitgenix Affiliate Link Manager/' . ( defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.3.0' ) . '; ' . \home_url( '/' ),
         ];
 
         $response = \wp_remote_head( $url, $args );

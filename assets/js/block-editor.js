@@ -23,7 +23,6 @@
   var addQueryArgs = wp.url.addQueryArgs;
 
   var FORMAT_NAME = config.formatName;
-  var TEXT_DOMAIN = 'kitgenix-affiliate-link-manager';
   var SearchField = components.SearchControl || components.TextControl;
 
   function buildRel(rel, newTab) {
@@ -34,9 +33,9 @@
 
   function stateLabel(state) {
     switch (state) {
-      case 'disabled': return __('Disabled', TEXT_DOMAIN);
-      case 'scheduled': return __('Scheduled', TEXT_DOMAIN);
-      case 'expired': return __('Expired', TEXT_DOMAIN);
+      case 'disabled': return __('Disabled', 'kitgenix-affiliate-link-manager');
+      case 'scheduled': return __('Scheduled', 'kitgenix-affiliate-link-manager');
+      case 'expired': return __('Expired', 'kitgenix-affiliate-link-manager');
       default: return '';
     }
   }
@@ -72,7 +71,7 @@
           .catch(function (err) {
             if (cancelled) return;
             setResults([]);
-            setError((err && err.message) || __('Could not load affiliate links.', TEXT_DOMAIN));
+            setError((err && err.message) || __('Could not load affiliate links.', 'kitgenix-affiliate-link-manager'));
           })
           .then(function () {
             if (!cancelled) setLoading(false);
@@ -92,7 +91,7 @@
       body = el('div', { className: 'kitgenix-affiliate-picker__status' }, el(components.Spinner));
     } else if (!results.length) {
       body = el('p', { className: 'kitgenix-affiliate-picker__status' },
-        search ? __('No affiliate links match your search.', TEXT_DOMAIN) : __('No affiliate links have been created yet.', TEXT_DOMAIN));
+        search ? __('No affiliate links match your search.', 'kitgenix-affiliate-link-manager') : __('No affiliate links have been created yet.', 'kitgenix-affiliate-link-manager'));
     } else {
       body = el('ul', { className: 'kitgenix-affiliate-picker__results', role: 'list' },
         results.map(function (item) {
@@ -116,13 +115,13 @@
     }
 
     return el(components.Modal, {
-      title: __('Insert affiliate link', TEXT_DOMAIN),
+      title: __('Insert affiliate link', 'kitgenix-affiliate-link-manager'),
       onRequestClose: props.onClose,
       className: 'kitgenix-affiliate-picker'
     },
       el(SearchField, {
-        label: __('Search affiliate links', TEXT_DOMAIN),
-        placeholder: __('Search by name or slug…', TEXT_DOMAIN),
+        label: __('Search affiliate links', 'kitgenix-affiliate-link-manager'),
+        placeholder: __('Search by name or slug…', 'kitgenix-affiliate-link-manager'),
         value: search,
         onChange: function (next) { setSearch(next || ''); },
         autoFocus: true,
@@ -130,14 +129,14 @@
       }),
       el('div', { className: 'kitgenix-affiliate-picker__body', 'aria-live': 'polite', 'aria-busy': loading ? 'true' : 'false' }, body),
       el(components.ToggleControl, {
-        label: __('Open in new tab', TEXT_DOMAIN),
+        label: __('Open in new tab', 'kitgenix-affiliate-link-manager'),
         checked: newTab,
         onChange: setNewTab,
         __nextHasNoMarginBottom: true
       }),
       el('div', { className: 'kitgenix-affiliate-picker__footer' },
-        config.manageUrl ? el(components.ExternalLink, { href: config.manageUrl }, __('Manage affiliate links', TEXT_DOMAIN)) : el('span'),
-        props.isActive ? el(components.Button, { variant: 'tertiary', isDestructive: true, onClick: props.onRemove }, __('Remove affiliate link', TEXT_DOMAIN)) : null
+        config.manageUrl ? el(components.ExternalLink, { href: config.manageUrl }, __('Manage affiliate links', 'kitgenix-affiliate-link-manager')) : el('span'),
+        props.isActive ? el(components.Button, { variant: 'tertiary', isDestructive: true, onClick: props.onRemove }, __('Remove affiliate link', 'kitgenix-affiliate-link-manager')) : null
       )
     );
   }
@@ -186,7 +185,7 @@
     return el(Fragment, null,
       el(blockEditor.RichTextToolbarButton, {
         icon: 'money-alt',
-        title: __('Affiliate link', TEXT_DOMAIN),
+        title: __('Affiliate link', 'kitgenix-affiliate-link-manager'),
         onClick: function () { setOpen(true); },
         isActive: props.isActive
       }),
@@ -202,7 +201,7 @@
   }
 
   richText.registerFormatType(FORMAT_NAME, {
-    title: __('Affiliate link', TEXT_DOMAIN),
+    title: __('Affiliate link', 'kitgenix-affiliate-link-manager'),
     tagName: 'a',
     className: 'kitgenix-affiliate-link',
     attributes: {

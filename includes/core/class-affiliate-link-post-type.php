@@ -19,6 +19,12 @@ class Affiliate_Link_Post_Type {
     public const META_FALLBACK_URL = '_kitgenix_affiliate_fallback_url';
     public const META_ROTATION_MODE = '_kitgenix_affiliate_rotation_mode';
     public const META_ROTATION_DESTINATIONS = '_kitgenix_affiliate_rotation_destinations';
+    public const META_ROTATION_WEIGHTS = '_kitgenix_affiliate_rotation_weights';
+    public const META_GEO_RULES    = '_kitgenix_affiliate_geo_rules';
+    public const META_KEYWORDS     = '_kitgenix_affiliate_keywords';
+    public const META_CLICK_ID_PARAM = '_kitgenix_affiliate_click_id_param';
+    public const PRIMARY_WEIGHT_KEY = '__primary';
+    public const MAX_KEYWORDS      = 20;
     public const TAXONOMY_GROUP   = 'kitgenix_aff_group';
     public const TAXONOMY_TAG     = 'kitgenix_aff_tag';
     public const OPTION_TOTAL_CLICKS = 'kitgenix_affiliate_link_manager_total_clicks';
@@ -247,7 +253,7 @@ class Affiliate_Link_Post_Type {
 
     private static function normalize_rotation_mode( $value ): string {
         $mode = \sanitize_key( (string) $value );
-        if ( ! \in_array( $mode, [ 'none', 'sequential', 'random' ], true ) ) {
+        if ( ! \in_array( $mode, [ 'none', 'sequential', 'random', 'weighted' ], true ) ) {
             $mode = 'none';
         }
 
@@ -257,8 +263,9 @@ class Affiliate_Link_Post_Type {
     /**
      * @return string[]
      */
-    private static function normalize_rotation_destinations( $raw_destinations, ?bool &$valid = null ): array {
-        $valid = true;
+    private static function normalize_rotation_destinations( $raw_destinations, ?bool &$valid = null, ?array &$weights = null ): array {
+        $valid   = true;
+        $weights = [];
 
         if ( is_string( $raw_destinations ) ) {
             $trimmed = \trim( $raw_destinations );
@@ -284,6 +291,19 @@ class Affiliate_Link_Post_Type {
         $destinations = [];
 
         foreach ( $raw_destinations as $raw_destination ) {
+            $weight = null;
+            if ( is_array( $raw_destination ) ) {
+                $weight          = isset( $raw_destination['weight'] ) && is_numeric( $raw_destination['weight'] ) ? (int) $raw_destination['weight'] : null;
+                $raw_destination = (string) ( $raw_destination['url'] ?? '' );
+            }
+
+            $raw_destination = \trim( (string) $raw_destination );
+            // "https://example.com/offer 30" – an optional trailing weight for weighted rotation.
+            if ( \preg_match( '/^(\S+)\s+(\d{1,4})\s*%?$/', $raw_destination, $weight_match ) ) {
+                $raw_destination = $weight_match[1];
+                $weight          = (int) $weight_match[2];
+            }
+
             $destination = self::normalize_optional_url( $raw_destination );
             if ( $destination === '' ) {
                 continue;
@@ -299,9 +319,231 @@ class Affiliate_Link_Post_Type {
             }
 
             $destinations[ $destination ] = $destination;
+            if ( $weight !== null ) {
+                $weights[ $destination ] = self::clamp_weight( $weight );
+            }
         }
 
         return array_values( $destinations );
+    }
+
+    private static function clamp_weight( int $weight ): int {
+        return max( 0, min( 1000, $weight ) );
+    }
+
+    /**
+     * @param mixed $raw Map of URL (or "__primary") => weight, or a list of {url, weight}.
+     * @return array<string,int>
+     */
+    private static function normalize_rotation_weights( $raw ): array {
+        if ( is_string( $raw ) ) {
+            $trimmed = \trim( $raw );
+            $decoded = ( $trimmed !== '' && ( $trimmed[0] === '{' || $trimmed[0] === '[' ) ) ? \json_decode( $trimmed, true ) : null;
+            if ( is_array( $decoded ) ) {
+                $raw = $decoded;
+            } else {
+                $raw_list = [];
+                foreach ( \preg_split( '/[\r\n|]+/', $trimmed ) ?: [] as $line ) {
+                    $line = \trim( (string) $line );
+                    if ( \preg_match( '/^(\S+)\s+(\d{1,4})\s*%?$/', $line, $m ) ) {
+                        $raw_list[ $m[1] ] = (int) $m[2];
+                    }
+                }
+                $raw = $raw_list;
+            }
+        }
+
+        if ( ! is_array( $raw ) ) {
+            return [];
+        }
+
+        $weights = [];
+        foreach ( $raw as $key => $value ) {
+            if ( is_array( $value ) ) {
+                $key   = (string) ( $value['url'] ?? '' );
+                $value = $value['weight'] ?? null;
+            }
+
+            if ( ! is_numeric( $value ) ) {
+                continue;
+            }
+
+            $key = (string) $key;
+            if ( $key === 'primary' ) {
+                $key = self::PRIMARY_WEIGHT_KEY;
+            }
+            if ( $key !== self::PRIMARY_WEIGHT_KEY ) {
+                $key = self::normalize_optional_url( $key );
+                if ( $key === '' ) {
+                    continue;
+                }
+            }
+
+            $weights[ $key ] = self::clamp_weight( (int) $value );
+        }
+
+        return $weights;
+    }
+
+    /**
+     * @return array<string,int>
+     */
+    public static function get_rotation_weights( int $post_id ): array {
+        return self::normalize_rotation_weights( \get_post_meta( $post_id, self::META_ROTATION_WEIGHTS, true ) );
+    }
+
+    public static function get_primary_weight( int $post_id ): ?int {
+        $weights = self::get_rotation_weights( $post_id );
+        return isset( $weights[ self::PRIMARY_WEIGHT_KEY ] ) ? (int) $weights[ self::PRIMARY_WEIGHT_KEY ] : null;
+    }
+
+    /**
+     * Effective traffic share for each destination in the rotation pool, as percentages
+     * that add up to 100. Destinations without an explicit weight share whatever is left
+     * of 100 after the explicit weights (or, if the explicit weights already reach 100,
+     * get the average explicit weight), so "primary + one URL at 30" means a 70/30 split.
+     *
+     * @return array<string,float> Destination URL => percentage.
+     */
+    public static function get_effective_weights( int $post_id ): array {
+        $pool    = self::get_rotation_pool( $post_id );
+        $weights = self::get_rotation_weights( $post_id );
+        $primary = self::get_destination_url( $post_id );
+
+        return self::calculate_effective_weights( $pool, $weights, $primary );
+    }
+
+    /**
+     * @param string[]          $pool
+     * @param array<string,int> $weights
+     * @return array<string,float>
+     */
+    public static function calculate_effective_weights( array $pool, array $weights, string $primary ): array {
+        if ( empty( $pool ) ) {
+            return [];
+        }
+
+        $explicit    = [];
+        $unspecified = [];
+        foreach ( $pool as $url ) {
+            $key = $url === $primary ? self::PRIMARY_WEIGHT_KEY : $url;
+            if ( isset( $weights[ $key ] ) ) {
+                $explicit[ $url ] = (int) $weights[ $key ];
+            } elseif ( $url === $primary && isset( $weights[ $url ] ) ) {
+                $explicit[ $url ] = (int) $weights[ $url ];
+            } else {
+                $unspecified[] = $url;
+            }
+        }
+
+        $explicit_total = array_sum( $explicit );
+        $raw            = $explicit;
+        if ( ! empty( $unspecified ) ) {
+            if ( empty( $explicit ) ) {
+                $share = 1.0;
+            } elseif ( $explicit_total < 100 ) {
+                $share = ( 100 - $explicit_total ) / count( $unspecified );
+            } else {
+                $share = $explicit_total / count( $explicit );
+            }
+
+            foreach ( $unspecified as $url ) {
+                $raw[ $url ] = $share;
+            }
+        }
+
+        $total = array_sum( $raw );
+        $out   = [];
+        foreach ( $pool as $url ) {
+            $out[ $url ] = $total > 0 ? round( ( (float) $raw[ $url ] / $total ) * 100, 2 ) : round( 100 / count( $pool ), 2 );
+        }
+
+        return $out;
+    }
+
+    /**
+     * Pick a destination from the pool according to the effective weights.
+     *
+     * @param array<string,float> $effective
+     */
+    private static function pick_weighted_destination( array $effective ): string {
+        $total = 0;
+        $scaled = [];
+        foreach ( $effective as $url => $percent ) {
+            $points = (int) round( $percent * 100 );
+            if ( $points <= 0 ) {
+                continue;
+            }
+            $total          += $points;
+            $scaled[ $url ] = $total;
+        }
+
+        if ( $total <= 0 ) {
+            return (string) array_key_first( $effective );
+        }
+
+        $roll = \wp_rand( 1, $total );
+        foreach ( $scaled as $url => $threshold ) {
+            if ( $roll <= $threshold ) {
+                return (string) $url;
+            }
+        }
+
+        return (string) array_key_last( $scaled );
+    }
+
+    /**
+     * @return string[]
+     */
+    public static function normalize_keywords( $raw ): array {
+        if ( is_string( $raw ) ) {
+            $raw = \preg_split( '/[\r\n,|]+/', $raw );
+        }
+        if ( ! is_array( $raw ) ) {
+            return [];
+        }
+
+        $keywords = [];
+        foreach ( $raw as $keyword ) {
+            $keyword = \trim( \preg_replace( '/\s+/', ' ', \sanitize_text_field( (string) $keyword ) ) );
+            if ( \function_exists( 'mb_strlen' ) ? \mb_strlen( $keyword ) < 2 : strlen( $keyword ) < 2 ) {
+                continue;
+            }
+            $lower = \function_exists( 'mb_strtolower' ) ? \mb_strtolower( $keyword ) : strtolower( $keyword );
+            if ( isset( $keywords[ $lower ] ) ) {
+                continue;
+            }
+            $keywords[ $lower ] = $keyword;
+            if ( count( $keywords ) >= self::MAX_KEYWORDS ) {
+                break;
+            }
+        }
+
+        return array_values( $keywords );
+    }
+
+    /**
+     * @return string[]
+     */
+    public static function get_keywords( int $post_id ): array {
+        return self::normalize_keywords( \get_post_meta( $post_id, self::META_KEYWORDS, true ) );
+    }
+
+    public static function normalize_click_id_param( $value ): string {
+        $value = \trim( (string) $value );
+        return \preg_match( '/^[A-Za-z0-9_\-\[\]]{1,40}$/', $value ) ? $value : '';
+    }
+
+    public static function get_click_id_param( int $post_id ): string {
+        return self::normalize_click_id_param( \get_post_meta( $post_id, self::META_CLICK_ID_PARAM, true ) );
+    }
+
+    /**
+     * @return array<int,array<string,mixed>>
+     */
+    public static function get_geo_rules( int $post_id ): array {
+        $valid = true;
+        return Geo_Targeting::normalize_rules( \get_post_meta( $post_id, self::META_GEO_RULES, true ), $valid );
     }
 
     /**
@@ -361,7 +603,13 @@ class Affiliate_Link_Post_Type {
     }
 
     public static function get_rotation_destinations_text( int $post_id ): string {
-        return \implode( "\n", self::get_rotation_destinations( $post_id ) );
+        $weights = self::get_rotation_weights( $post_id );
+        $lines   = [];
+        foreach ( self::get_rotation_destinations( $post_id ) as $destination ) {
+            $lines[] = isset( $weights[ $destination ] ) ? $destination . ' ' . (int) $weights[ $destination ] : $destination;
+        }
+
+        return \implode( "\n", $lines );
     }
 
     public static function get_redirect_state( int $post_id, ?int $current_timestamp = null ): string {
@@ -415,12 +663,34 @@ class Affiliate_Link_Post_Type {
             ];
         }
 
+        // Geo/device rules run first: a matching rule sends the visitor to its own
+        // destination instead of the rotation pool.
+        $geo_rules = self::get_geo_rules( $post_id );
+        if ( ! empty( $geo_rules ) ) {
+            $matched = Geo_Targeting::match_rules( $geo_rules );
+            if ( null !== $matched ) {
+                return [
+                    'destination_url'    => (string) $geo_rules[ $matched ]['url'],
+                    'state'              => 'active',
+                    'using_fallback'     => false,
+                    'rotation_mode'      => $rotation_mode,
+                    'rotation_pool_size' => count( $rotation_pool ),
+                    'matched_rule'       => $matched,
+                    'has_geo_rules'      => true,
+                ];
+            }
+        }
+
         $resolved_destination = $primary_destination;
         if ( count( $rotation_pool ) > 1 ) {
             if ( $rotation_mode === 'random' ) {
                 $resolved_destination = $rotation_pool[ \wp_rand( 0, count( $rotation_pool ) - 1 ) ];
             } elseif ( $rotation_mode === 'sequential' ) {
                 $resolved_destination = $rotation_pool[ self::get_click_count( $post_id ) % count( $rotation_pool ) ];
+            } elseif ( $rotation_mode === 'weighted' ) {
+                $resolved_destination = self::pick_weighted_destination(
+                    self::calculate_effective_weights( $rotation_pool, self::get_rotation_weights( $post_id ), $primary_destination )
+                );
             }
         }
 
@@ -430,6 +700,8 @@ class Affiliate_Link_Post_Type {
             'using_fallback'    => false,
             'rotation_mode'     => $rotation_mode,
             'rotation_pool_size'=> count( $rotation_pool ),
+            'matched_rule'      => null,
+            'has_geo_rules'     => ! empty( $geo_rules ),
         ];
     }
 
@@ -620,7 +892,37 @@ class Affiliate_Link_Post_Type {
         $expires_valid = true;
         $expires_at    = self::normalize_schedule_value( $data['expires_at'] ?? null, $expires_valid );
         $rotation_valid = true;
-        $rotation_destinations = self::normalize_rotation_destinations( $data['rotation_destinations'] ?? [], $rotation_valid );
+        $inline_weights = [];
+        $rotation_destinations = self::normalize_rotation_destinations( $data['rotation_destinations'] ?? [], $rotation_valid, $inline_weights );
+
+        // Optional 2.3.0 fields are only touched when the caller supplies them, so older
+        // REST/CLI/import payloads that never heard of them leave stored values alone.
+        $has_weights = array_key_exists( 'rotation_weights', $data ) || array_key_exists( 'primary_weight', $data ) || ! empty( $inline_weights );
+        $rotation_weights = array_key_exists( 'rotation_weights', $data ) ? self::normalize_rotation_weights( $data['rotation_weights'] ) : ( $post_id && ! array_key_exists( 'primary_weight', $data ) && empty( $inline_weights ) ? self::get_rotation_weights( $post_id ) : [] );
+        foreach ( $inline_weights as $weight_url => $weight_value ) {
+            $rotation_weights[ $weight_url ] = $weight_value;
+        }
+        if ( array_key_exists( 'primary_weight', $data ) ) {
+            if ( is_numeric( $data['primary_weight'] ) && (string) $data['primary_weight'] !== '' ) {
+                $rotation_weights[ self::PRIMARY_WEIGHT_KEY ] = self::clamp_weight( (int) $data['primary_weight'] );
+            } else {
+                unset( $rotation_weights[ self::PRIMARY_WEIGHT_KEY ] );
+            }
+        } elseif ( $post_id && ! array_key_exists( 'rotation_weights', $data ) ) {
+            $existing_primary = self::get_primary_weight( $post_id );
+            if ( null !== $existing_primary ) {
+                $rotation_weights[ self::PRIMARY_WEIGHT_KEY ] = $existing_primary;
+            }
+        }
+
+        $geo_valid = true;
+        $geo_rules = array_key_exists( 'geo_rules', $data ) ? Geo_Targeting::normalize_rules( $data['geo_rules'], $geo_valid ) : null;
+        $keywords  = array_key_exists( 'keywords', $data ) ? self::normalize_keywords( $data['keywords'] ) : null;
+        $click_id_param = array_key_exists( 'click_id_param', $data ) ? self::normalize_click_id_param( $data['click_id_param'] ) : null;
+        if ( array_key_exists( 'click_id_param', $data ) && \trim( (string) $data['click_id_param'] ) !== '' && $click_id_param === '' ) {
+            return self::log_link_error( new \WP_Error( 'kitgenix_affiliate_invalid_click_id_param', \__( 'The click ID parameter may only contain letters, numbers, dashes, underscores and square brackets.', 'kitgenix-affiliate-link-manager' ) ) );
+        }
+        $product = array_key_exists( 'product', $data ) && is_array( $data['product'] ) ? Product_Display::sanitize_product( $data['product'] ) : null;
 
         $enabled = null;
         if ( array_key_exists( 'enabled', $data ) ) {
@@ -647,6 +949,9 @@ class Affiliate_Link_Post_Type {
         }
         if ( ! $rotation_valid ) {
             return self::log_link_error( new \WP_Error( 'kitgenix_affiliate_invalid_rotation_destination', \__( 'Each rotation destination must be a valid URL.', 'kitgenix-affiliate-link-manager' ) ) );
+        }
+        if ( ! $geo_valid ) {
+            return self::log_link_error( new \WP_Error( 'kitgenix_affiliate_invalid_geo_rule', \__( 'Each geo/device rule must look like "country: US, CA => https://example.com/" and use a valid URL.', 'kitgenix-affiliate-link-manager' ) ) );
         }
 
         // When a slug is explicitly provided, prevent duplicates.
@@ -757,6 +1062,54 @@ class Affiliate_Link_Post_Type {
             \delete_post_meta( (int) $result, self::META_ROTATION_DESTINATIONS );
         }
 
+        if ( $has_weights || array_key_exists( 'rotation_destinations', $data ) ) {
+            // Drop weights for URLs that are no longer in the pool.
+            $kept_weights = [];
+            foreach ( $rotation_weights as $weight_url => $weight_value ) {
+                if ( $weight_url === $destination_url && ! isset( $rotation_weights[ self::PRIMARY_WEIGHT_KEY ] ) ) {
+                    $weight_url = self::PRIMARY_WEIGHT_KEY;
+                }
+                if ( $weight_url === self::PRIMARY_WEIGHT_KEY || \in_array( $weight_url, $rotation_destinations, true ) ) {
+                    $kept_weights[ $weight_url ] = (int) $weight_value;
+                }
+            }
+
+            if ( ! empty( $kept_weights ) ) {
+                \update_post_meta( (int) $result, self::META_ROTATION_WEIGHTS, $kept_weights );
+            } else {
+                \delete_post_meta( (int) $result, self::META_ROTATION_WEIGHTS );
+            }
+        }
+
+        if ( null !== $geo_rules ) {
+            if ( ! empty( $geo_rules ) ) {
+                \update_post_meta( (int) $result, self::META_GEO_RULES, $geo_rules );
+            } else {
+                \delete_post_meta( (int) $result, self::META_GEO_RULES );
+            }
+        }
+
+        if ( null !== $keywords ) {
+            if ( ! empty( $keywords ) ) {
+                \update_post_meta( (int) $result, self::META_KEYWORDS, $keywords );
+            } else {
+                \delete_post_meta( (int) $result, self::META_KEYWORDS );
+            }
+            Auto_Linker::flush_keyword_cache();
+        }
+
+        if ( null !== $click_id_param ) {
+            if ( $click_id_param !== '' ) {
+                \update_post_meta( (int) $result, self::META_CLICK_ID_PARAM, $click_id_param );
+            } else {
+                \delete_post_meta( (int) $result, self::META_CLICK_ID_PARAM );
+            }
+        }
+
+        if ( null !== $product ) {
+            Product_Display::save_product( (int) $result, $product );
+        }
+
         // Enabled defaults to on for new links.
         if ( $enabled !== null ) {
             \update_post_meta( (int) $result, self::META_ENABLED, (int) $enabled );
@@ -815,6 +1168,7 @@ class Affiliate_Link_Post_Type {
 
         if ( $reset ) {
             Analytics::reset_link_analytics( $post_id );
+            Variant_Stats::reset_link( $post_id );
         }
 
         return $reset;
@@ -922,6 +1276,8 @@ class Affiliate_Link_Post_Type {
         $fallback_url    = self::get_fallback_url( $post_id );
         $rotation_mode   = self::get_rotation_mode( $post_id );
         $rotation_destinations = self::get_rotation_destinations( $post_id );
+        $rotation_weights = self::get_rotation_weights( $post_id );
+        $primary_weight   = self::get_primary_weight( $post_id );
 
         $title = \sprintf(
             /* translators: %s: original link name */
@@ -944,6 +1300,12 @@ class Affiliate_Link_Post_Type {
                 'fallback_url'    => $fallback_url,
                 'rotation_mode'   => $rotation_mode,
                 'rotation_destinations' => $rotation_destinations,
+                'rotation_weights' => $rotation_weights,
+                'primary_weight'  => $primary_weight,
+                'geo_rules'       => self::get_geo_rules( $post_id ),
+                'keywords'        => [],
+                'click_id_param'  => self::get_click_id_param( $post_id ),
+                'product'         => Product_Display::get_product( $post_id ),
                 'history_source'  => 'duplicate',
             ]
         );
@@ -1054,6 +1416,11 @@ class Affiliate_Link_Post_Type {
             'fallback_url'    => self::get_fallback_url( $post_id ),
             'rotation_mode'   => self::get_rotation_mode( $post_id ),
             'rotation_destinations' => self::get_rotation_destinations( $post_id ),
+            'rotation_weights' => self::get_rotation_weights( $post_id ),
+            'geo_rules'       => self::get_geo_rules( $post_id ),
+            'keywords'        => self::get_keywords( $post_id ),
+            'click_id_param'  => self::get_click_id_param( $post_id ),
+            'product'         => Product_Display::get_product( $post_id ),
             'redirect_state'  => self::get_redirect_state( $post_id ),
             'health_status'   => Health_Checks::get_health_status( $post_id ),
             'health_message'  => Health_Checks::get_health_message( $post_id ),
@@ -1106,6 +1473,21 @@ class Affiliate_Link_Post_Type {
             'fallback_url'    => 'Fallback URL',
             'rotation_mode'   => 'Rotation Mode',
             'rotation_destinations' => 'Rotation Destinations',
+            'rotation_weights' => 'Rotation Weights',
+            'geo_rules'       => 'Geo Rules',
+            'keywords'        => 'Keywords',
+            'click_id_param'  => 'Click ID Parameter',
+            'product_title'   => 'Product Title',
+            'product_description' => 'Product Description',
+            'product_price'   => 'Product Price',
+            'product_rating'  => 'Product Rating',
+            'product_image_url' => 'Product Image URL',
+            'product_button_text' => 'Product Button Text',
+            'product_currency' => 'Product Currency',
+            'product_badge'   => 'Product Badge',
+            'product_pros'    => 'Product Pros',
+            'product_cons'    => 'Product Cons',
+            'product_specs'   => 'Product Specs',
             'health_status'   => 'Health Status',
             'health_message'  => 'Health Message',
             'health_checked_at' => 'Health Checked At',
@@ -1140,6 +1522,21 @@ class Affiliate_Link_Post_Type {
             'fallback_url'    => isset( $record['fallback_url'] ) ? (string) $record['fallback_url'] : '',
             'rotation_mode'   => isset( $record['rotation_mode'] ) ? (string) $record['rotation_mode'] : 'none',
             'rotation_destinations' => isset( $record['rotation_destinations'] ) && is_array( $record['rotation_destinations'] ) ? \implode( ' | ', $record['rotation_destinations'] ) : '',
+            'rotation_weights' => isset( $record['rotation_weights'] ) && is_array( $record['rotation_weights'] ) ? self::format_weights_for_export( $record['rotation_weights'] ) : '',
+            'geo_rules'       => isset( $record['geo_rules'] ) && is_array( $record['geo_rules'] ) ? \str_replace( "\n", ' | ', Geo_Targeting::rules_to_text( $record['geo_rules'] ) ) : '',
+            'keywords'        => isset( $record['keywords'] ) && is_array( $record['keywords'] ) ? \implode( ', ', $record['keywords'] ) : '',
+            'click_id_param'  => isset( $record['click_id_param'] ) ? (string) $record['click_id_param'] : '',
+            'product_title'   => (string) ( $record['product']['title'] ?? '' ),
+            'product_description' => (string) ( $record['product']['description'] ?? '' ),
+            'product_price'   => (string) ( $record['product']['price'] ?? '' ),
+            'product_rating'  => isset( $record['product']['rating'] ) && $record['product']['rating'] !== '' ? (string) $record['product']['rating'] : '',
+            'product_image_url' => (string) ( $record['product']['image_url'] ?? '' ),
+            'product_button_text' => (string) ( $record['product']['button_text'] ?? '' ),
+            'product_currency' => (string) ( $record['product']['currency'] ?? '' ),
+            'product_badge'   => (string) ( $record['product']['badge'] ?? '' ),
+            'product_pros'    => \implode( ' | ', (array) ( $record['product']['pros'] ?? [] ) ),
+            'product_cons'    => \implode( ' | ', (array) ( $record['product']['cons'] ?? [] ) ),
+            'product_specs'   => \implode( ' | ', (array) ( $record['product']['specs'] ?? [] ) ),
             'health_status'   => isset( $record['health_status'] ) ? (string) $record['health_status'] : 'unknown',
             'health_message'  => isset( $record['health_message'] ) ? (string) $record['health_message'] : '',
             'health_checked_at' => isset( $record['health_checked_at'] ) ? (string) $record['health_checked_at'] : '',
@@ -1160,6 +1557,18 @@ class Affiliate_Link_Post_Type {
         ];
     }
 
+    /**
+     * @param array<string,int> $weights
+     */
+    private static function format_weights_for_export( array $weights ): string {
+        $parts = [];
+        foreach ( $weights as $url => $weight ) {
+            $parts[] = ( $url === self::PRIMARY_WEIGHT_KEY ? 'primary' : $url ) . ' ' . (int) $weight;
+        }
+
+        return \implode( ' | ', $parts );
+    }
+
     private static function record_matches_search( array $record, string $search ): bool {
         $search = \trim( \strtolower( $search ) );
         if ( $search === '' ) {
@@ -1177,6 +1586,7 @@ class Affiliate_Link_Post_Type {
                     (string) ( $record['group_name'] ?? '' ),
                     \implode( ', ', isset( $record['tag_names'] ) && is_array( $record['tag_names'] ) ? $record['tag_names'] : [] ),
                     (string) ( $record['campaign_note'] ?? '' ),
+                    \implode( ', ', isset( $record['keywords'] ) && is_array( $record['keywords'] ) ? $record['keywords'] : [] ),
                     (string) ( $record['starts_at'] ?? '' ),
                     (string) ( $record['expires_at'] ?? '' ),
                     \implode( ' ', isset( $record['rotation_destinations'] ) && is_array( $record['rotation_destinations'] ) ? $record['rotation_destinations'] : [] ),
@@ -1400,6 +1810,7 @@ class Affiliate_Link_Post_Type {
                 'rel'            => self::get_rel_value( (int) $post->ID ),
                 'redirect_state' => self::get_redirect_state( (int) $post->ID ),
                 'group_name'     => self::get_primary_group_name( (int) $post->ID ),
+                'has_product'    => Product_Display::has_product( (int) $post->ID ),
             ];
         }
 
@@ -1432,7 +1843,46 @@ class Affiliate_Link_Post_Type {
         $id_value = self::get_import_value( $item, [ 'post_id', 'id' ] );
         $clicks   = self::get_import_value( $item, [ 'clicks', 'click_count' ] );
 
-        return [
+        $optional = [];
+
+        $weights_value = self::get_import_value( $item, [ 'rotation_weights', 'weights' ] );
+        if ( null !== $weights_value ) {
+            $weights = is_string( $weights_value ) ? self::parse_exported_weights( $weights_value ) : self::normalize_rotation_weights( $weights_value );
+            $optional['rotation_weights'] = $weights;
+        }
+
+        $geo_value = self::get_import_value( $item, [ 'geo_rules', 'destination_rules' ] );
+        if ( null !== $geo_value ) {
+            $optional['geo_rules'] = $geo_value;
+        }
+
+        $keywords_value = self::get_import_value( $item, [ 'keywords', 'auto_link_keywords' ] );
+        if ( null !== $keywords_value ) {
+            $optional['keywords'] = $keywords_value;
+        }
+
+        $click_param_value = self::get_import_value( $item, [ 'click_id_param', 'click_id_parameter', 'subid_param' ] );
+        if ( null !== $click_param_value ) {
+            $optional['click_id_param'] = (string) $click_param_value;
+        }
+
+        $product_value = self::get_import_value( $item, [ 'product' ] );
+        if ( is_array( $product_value ) ) {
+            $optional['product'] = $product_value;
+        } else {
+            $product_fields = [];
+            foreach ( [ 'title', 'description', 'price', 'rating', 'image_url', 'button_text', 'currency', 'badge', 'pros', 'cons', 'specs' ] as $product_key ) {
+                $product_field_value = self::get_import_value( $item, [ 'product_' . $product_key ] );
+                if ( null !== $product_field_value ) {
+                    $product_fields[ $product_key ] = $product_field_value;
+                }
+            }
+            if ( ! empty( $product_fields ) ) {
+                $optional['product'] = $product_fields;
+            }
+        }
+
+        return $optional + [
             'post_id'         => is_numeric( $id_value ) ? (int) $id_value : 0,
             'title'           => (string) self::get_import_value( $item, [ 'title', 'name' ] ),
             'slug'            => (string) self::get_import_value( $item, [ 'slug' ] ),
@@ -1449,6 +1899,25 @@ class Affiliate_Link_Post_Type {
             'enabled'         => self::get_import_value( $item, [ 'enabled' ] ),
             'clicks'          => is_numeric( $clicks ) ? max( 0, (int) $clicks ) : null,
         ];
+    }
+
+    /**
+     * Parse the "url 70 | primary 30" format written by CSV export.
+     *
+     * @return array<string,int>
+     */
+    private static function parse_exported_weights( string $value ): array {
+        $weights = [];
+        foreach ( \preg_split( '/[\r\n|]+/', $value ) ?: [] as $part ) {
+            $part = \trim( (string) $part );
+            if ( ! \preg_match( '/^(\S+)\s+(\d{1,4})\s*%?$/', $part, $m ) ) {
+                continue;
+            }
+            $key = $m[1] === 'primary' ? self::PRIMARY_WEIGHT_KEY : $m[1];
+            $weights[ $key ] = (int) $m[2];
+        }
+
+        return self::normalize_rotation_weights( $weights );
     }
 
     /**

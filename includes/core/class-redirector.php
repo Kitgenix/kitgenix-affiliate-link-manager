@@ -107,6 +107,13 @@ class Redirector {
         // block external hosts by default.
         $destination = $destination ? \esc_url_raw( (string) $destination ) : '';
 
+        // The undecorated destination identifies the rotation/geo "variant" for reporting.
+        $variant_url    = $destination;
+        $using_fallback = ! empty( $resolved['using_fallback'] );
+        if ( ! $using_fallback && $destination !== '' ) {
+            $destination = Conversion_Tracking::decorate_destination( $post_id, $destination );
+        }
+
         /**
          * Filter the destination URL for a given affiliate link before redirect.
          *
@@ -162,6 +169,7 @@ class Redirector {
         }
 
         Affiliate_Link_Post_Type::increment_clicks( $post_id );
+        self::record_attribution( $post_id, $variant_url, $resolved );
 
         self::send_no_cache_headers();
 
@@ -188,6 +196,31 @@ class Redirector {
     }
 
     /**
+     * Aggregate-only attribution: which destination was used (for the rotation winner
+     * report), which of this site's posts sent the click (for the content decay
+     * worklist), and the optional first-party WooCommerce attribution cookie.
+     *
+     * @param array<string,mixed> $resolved
+     */
+    private static function record_attribution( int $post_id, string $variant_url, array $resolved ): void {
+        if ( ! empty( $resolved['using_fallback'] ) || $variant_url === '' ) {
+            return;
+        }
+
+        $is_test = (int) ( $resolved['rotation_pool_size'] ?? 0 ) > 1
+            || ! empty( $resolved['has_geo_rules'] )
+            || Affiliate_Link_Post_Type::get_click_id_param( $post_id ) !== ''
+            || ( Settings::get_bool( 'woo_attribution' ) && Conversion_Tracking::is_internal_destination( $variant_url ) );
+
+        if ( $is_test ) {
+            Variant_Stats::record_click( $post_id, $variant_url );
+        }
+
+        Post_Click_Stats::record_click( Post_Click_Stats::get_referring_post_id(), $post_id );
+        Conversion_Tracking::maybe_set_attribution_cookie( $post_id, $variant_url );
+    }
+
+    /**
      * Stop page caches and CDNs from caching a redirect response. A cached 30x would
      * freeze rotation/scheduling/expiry at whatever destination was resolved on the
      * first hit, skip click counting on every later visit, and let search engines
@@ -201,10 +234,10 @@ class Redirector {
         }
 
         if ( ! defined( 'DONOTCACHEPAGE' ) ) {
-            define( 'DONOTCACHEPAGE', true );
+            define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard constant read by page-caching plugins.
         }
         if ( ! defined( 'DONOTCACHEDB' ) ) {
-            define( 'DONOTCACHEDB', true );
+            define( 'DONOTCACHEDB', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard constant read by page-caching plugins.
         }
 
         if ( ! \headers_sent() ) {

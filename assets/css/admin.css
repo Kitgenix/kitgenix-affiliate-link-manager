@@ -206,3 +206,114 @@
     transition: none !important;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * 2.3.0 – Insights trend chart, product details section
+ * ------------------------------------------------------------------------- */
+
+.kitgenix-aff-trend-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kitgenix-aff-trend {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+}
+
+.kitgenix-aff-trend__grid {
+  stroke: var(--kitgenix-border-subtle, #eef2fb);
+  stroke-width: 1;
+}
+
+.kitgenix-aff-trend__axis {
+  stroke: var(--kitgenix-border-color, #e1e7f5);
+  stroke-width: 1;
+}
+
+.kitgenix-aff-trend__tick {
+  fill: var(--kitgenix-text-muted, #64748b);
+  font-size: 10px;
+}
+
+.kitgenix-aff-trend__col:hover rect[fill]:not([fill="transparent"]) {
+  opacity: 0.85;
+}
+
+.kitgenix-aff-trend__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--kitgenix-text-color, #071b3a);
+  font-size: 12px;
+}
+
+.kitgenix-aff-trend__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.kitgenix-aff-trend__swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.kitgenix-aff-trend__table summary {
+  cursor: pointer;
+  color: var(--kitgenix-text-muted, #64748b);
+  font-size: 12px;
+}
+
+.kitgenix-affiliate-product-fields {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--kitgenix-border-color, #e1e7f5);
+  border-radius: 8px;
+}
+
+.kitgenix-affiliate-product-fields > summary {
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.kitgenix-affiliate-product-fields[open] > summary {
+  margin-bottom: 8px;
+}
+
+.kitgenix-affiliate-product-image img {
+  display: block;
+  margin-bottom: 6px;
+  border: 1px solid var(--kitgenix-border-color, #e1e7f5);
+  border-radius: 6px;
+  background: #fff;
+}
+
+[data-kitgenix-theme="dark"] .kitgenix-aff-trend__grid {
+  stroke: #303030;
+}
+
+[data-kitgenix-theme="dark"] .kitgenix-aff-trend__axis {
+  stroke: #474747;
+}
+
+[data-kitgenix-theme="dark"] .kitgenix-aff-trend__tick,
+[data-kitgenix-theme="dark"] .kitgenix-aff-trend__legend {
+  fill: #b5b5b5;
+  color: #e5e5e5;
+}
+
+/* Keep the status colors in forced-colors mode; the legend, tooltips and table carry the labels. */
+.kitgenix-aff-trend,
+.kitgenix-aff-trend__swatch {
+  forced-color-adjust: none;
+}

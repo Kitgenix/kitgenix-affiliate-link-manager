@@ -196,8 +196,26 @@ class Settings_UI {
             $summary_bits[] = sprintf(
                 /* translators: 1: rotation mode, 2: number of destinations. */
                 __( '%1$s rotation across %2$d destinations', 'kitgenix-affiliate-link-manager' ),
-                $rotation_mode === 'random' ? __( 'Random', 'kitgenix-affiliate-link-manager' ) : __( 'Sequential', 'kitgenix-affiliate-link-manager' ),
+                $rotation_mode === 'random' ? __( 'Random', 'kitgenix-affiliate-link-manager' ) : ( $rotation_mode === 'weighted' ? __( 'Weighted', 'kitgenix-affiliate-link-manager' ) : __( 'Sequential', 'kitgenix-affiliate-link-manager' ) ),
                 count( $rotation_pool )
+            );
+        }
+
+        $geo_rule_count = count( Affiliate_Link_Post_Type::get_geo_rules( $post_id ) );
+        if ( $geo_rule_count > 0 ) {
+            $summary_bits[] = sprintf(
+                /* translators: %d: number of geo/device rules. */
+                _n( '%d geo/device rule', '%d geo/device rules', $geo_rule_count, 'kitgenix-affiliate-link-manager' ),
+                $geo_rule_count
+            );
+        }
+
+        $keyword_count = count( Affiliate_Link_Post_Type::get_keywords( $post_id ) );
+        if ( $keyword_count > 0 ) {
+            $summary_bits[] = sprintf(
+                /* translators: %d: number of auto-link keywords. */
+                _n( '%d auto-link keyword', '%d auto-link keywords', $keyword_count, 'kitgenix-affiliate-link-manager' ),
+                $keyword_count
             );
         }
 
@@ -406,7 +424,7 @@ class Settings_UI {
             return;
         }
 
-        $ver = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.2.0';
+        $ver = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.3.0';
         $base_dir = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_DIR' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_DIR : '';
         $admin_css_file = $base_dir ? $base_dir . 'assets/css/admin.css' : '';
         $admin_js_file = $base_dir ? $base_dir . 'assets/js/admin.js' : '';
@@ -430,6 +448,11 @@ class Settings_UI {
 
         \wp_register_script( 'kitgenix-affiliate-link-manager-admin', \plugins_url( 'assets/js/admin.js', \KITGENIX_AFFILIATE_LINK_MANAGER_FILE ), [ 'kitgenix-admin-components' ], $admin_js_ver, true );
         \wp_enqueue_script( 'kitgenix-affiliate-link-manager-admin' );
+
+        // Media library picker for product images on the link form.
+        if ( \current_user_can( 'upload_files' ) && function_exists( 'wp_enqueue_media' ) ) {
+            \wp_enqueue_media();
+        }
     }
 
     private static function notice( string $message, string $type = 'success', bool $dismissible = true ): void {
@@ -534,6 +557,7 @@ class Settings_UI {
 
     private static function render_admin_notices(): void {
         \settings_errors();
+        Feature_UI::render_notices();
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $saved = isset( $_GET['kitgenix_saved'] ) ? (int) $_GET['kitgenix_saved'] : 0;
@@ -772,7 +796,7 @@ class Settings_UI {
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $tab = isset( $_GET['tab'] ) ? \sanitize_key( \wp_unslash( $_GET['tab'] ) ) : '';
-        $allowed_tabs = [ 'links', 'settings', 'support', 'log' ];
+        $allowed_tabs = [ 'links', 'content', 'insights', 'settings', 'support', 'log' ];
         $default_tab  = \in_array( $tab, $allowed_tabs, true ) ? $tab : 'links';
 
         $edit_post = null;
@@ -790,7 +814,7 @@ class Settings_UI {
             }
         }
 
-        $ver = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.2.0';
+        $ver = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.3.0';
 
         self::render_admin_notices();
 
@@ -813,9 +837,11 @@ class Settings_UI {
             . '<div class="kitgenix-topbar-center">'
             . '<ul class="kitgenix-topbar-menu" role="tablist">'
             . '<li class="kitgenix-menu-item ' . ( $default_tab === 'links' ? 'kitgenix-active' : '' ) . '"><a class="kitgenix-menu-link kitgenix-tab-trigger ' . ( $default_tab === 'links' ? 'kitgenix-active' : '' ) . '" href="' . \esc_url( $base_tab_url . '&tab=links#kitgenix-tab-links' ) . '" data-kitgenix-tab="links">' . \esc_html__( 'Links', 'kitgenix-affiliate-link-manager' ) . '</a></li>'
+            . '<li class="kitgenix-menu-item ' . ( $default_tab === 'content' ? 'kitgenix-active' : '' ) . '"><a class="kitgenix-menu-link kitgenix-tab-trigger ' . ( $default_tab === 'content' ? 'kitgenix-active' : '' ) . '" href="' . \esc_url( $base_tab_url . '&tab=content#kitgenix-tab-content' ) . '" data-kitgenix-tab="content">' . \esc_html__( 'Content', 'kitgenix-affiliate-link-manager' ) . '</a></li>'
+            . '<li class="kitgenix-menu-item ' . ( $default_tab === 'insights' ? 'kitgenix-active' : '' ) . '"><a class="kitgenix-menu-link kitgenix-tab-trigger ' . ( $default_tab === 'insights' ? 'kitgenix-active' : '' ) . '" href="' . \esc_url( $base_tab_url . '&tab=insights#kitgenix-tab-insights' ) . '" data-kitgenix-tab="insights">' . \esc_html__( 'Insights', 'kitgenix-affiliate-link-manager' ) . '</a></li>'
             . '<li class="kitgenix-menu-item ' . ( $default_tab === 'settings' ? 'kitgenix-active' : '' ) . '"><a class="kitgenix-menu-link kitgenix-tab-trigger ' . ( $default_tab === 'settings' ? 'kitgenix-active' : '' ) . '" href="' . \esc_url( $base_tab_url . '&tab=settings#kitgenix-tab-settings' ) . '" data-kitgenix-tab="settings">' . \esc_html__( 'Settings', 'kitgenix-affiliate-link-manager' ) . '</a></li>'
             . '<li class="kitgenix-menu-item ' . ( $default_tab === 'log' ? 'kitgenix-active' : '' ) . '"><a class="kitgenix-menu-link kitgenix-tab-trigger ' . ( $default_tab === 'log' ? 'kitgenix-active' : '' ) . '" href="' . \esc_url( $base_tab_url . '&tab=log#kitgenix-tab-log' ) . '" data-kitgenix-tab="log">' . \esc_html__( 'Log', 'kitgenix-affiliate-link-manager' ) . '</a></li>'
-            . '<li class="kitgenix-menu-item ' . ( $default_tab === 'support' ? 'kitgenix-active' : '' ) . '"><a class="kitgenix-menu-link kitgenix-tab-trigger ' . ( $default_tab === 'support' ? 'kitgenix-active' : '' ) . '" href="' . \esc_url( $base_tab_url . '&tab=support#kitgenix-tab-support' ) . '" data-kitgenix-tab="support">' . \esc_html__( 'Support', 'kitgenix-affiliate-link-manager' ) . '</a></li>'
+            . '<li class="kitgenix-menu-item ' . ( $default_tab === 'support' ? 'kitgenix-active' : '' ) . '"><a class="kitgenix-menu-link kitgenix-tab-trigger ' . ( $default_tab === 'support' ? 'kitgenix-active' : '' ) . '" href="' . \esc_url( $base_tab_url . '&tab=support#kitgenix-tab-support' ) . '" data-kitgenix-tab="support">' . \esc_html__( 'Help', 'kitgenix-affiliate-link-manager' ) . '</a></li>'
             . '</ul>'
             . '</div>'
             . '<div class="kitgenix-topbar-right" aria-label="Topbar actions">'
@@ -843,6 +869,23 @@ class Settings_UI {
         self::render_links_tab( $prefix, $edit_post );
         echo '</div>';
 
+        // Content and Insights run site-wide reports, so they only render when they are the
+        // tab being opened; their tab links load the page instead of switching client-side.
+        foreach ( [ 'content', 'insights' ] as $lazy_tab ) {
+            $is_active = $default_tab === $lazy_tab;
+            echo '<div id="kitgenix-tab-' . \esc_attr( $lazy_tab ) . '" data-kitgenix-tab-panel="' . \esc_attr( $lazy_tab ) . '"' . ( $is_active ? '' : ' data-kitgenix-lazy-url="' . \esc_url( $base_tab_url . '&tab=' . $lazy_tab ) . '" hidden="hidden" style="display:none;"' ) . '>';
+            if ( $is_active ) {
+                if ( $lazy_tab === 'content' ) {
+                    Feature_UI::render_content_tab();
+                } else {
+                    Feature_UI::render_insights_tab();
+                }
+            } else {
+                echo '<div class="kitgenix-card"><div class="kitgenix-card-body"><p><a class="button" href="' . \esc_url( $base_tab_url . '&tab=' . $lazy_tab ) . '">' . \esc_html__( 'Load this tab', 'kitgenix-affiliate-link-manager' ) . '</a></p></div></div>';
+            }
+            echo '</div>';
+        }
+
         echo '<div id="kitgenix-tab-settings" data-kitgenix-tab-panel="settings"' . ( $default_tab !== 'settings' ? ' hidden="hidden" style="display:none;"' : '' ) . '>';
         self::render_settings_tab( $settings, $prefix );
         echo '</div>';
@@ -855,9 +898,13 @@ class Settings_UI {
         self::render_log_tab();
         echo '</div>';
 
-        echo '</div>';
+        // Help, community and follow links: shown on the Help tab only.
+        echo '<div class="kitgenix-help-links" data-kitgenix-tab-show-on="support"' . ( 'support' === $default_tab ? '' : ' hidden="hidden"' ) . '>';
         self::render_sidebar();
         echo '</div>';
+
+        echo '</div>'; // .kitgenix-settings-content
+        echo '</div>'; // .kitgenix-settings-layout
         echo '</div>'; // .wrap.kitgenix-admin-app
     }
 
@@ -1132,15 +1179,18 @@ class Settings_UI {
             . '<option value="none"' . \selected( $rotation_mode, 'none', false ) . '>' . \esc_html__( 'No rotation', 'kitgenix-affiliate-link-manager' ) . '</option>'
             . '<option value="sequential"' . \selected( $rotation_mode, 'sequential', false ) . '>' . \esc_html__( 'Sequential rotation', 'kitgenix-affiliate-link-manager' ) . '</option>'
             . '<option value="random"' . \selected( $rotation_mode, 'random', false ) . '>' . \esc_html__( 'Random rotation', 'kitgenix-affiliate-link-manager' ) . '</option>'
+            . '<option value="weighted"' . \selected( $rotation_mode, 'weighted', false ) . '>' . \esc_html__( 'Weighted split (A/B test)', 'kitgenix-affiliate-link-manager' ) . '</option>'
             . '</select></div>'
             . '</div>';
 
         echo '<div class="kitgenix-setting-row kitgenix-setting-row-stacked">'
             . '<div class="kitgenix-setting-row-label"><label for="kitgenix_affiliate_rotation_destinations">' . \esc_html__( 'Additional rotation destinations', 'kitgenix-affiliate-link-manager' ) . '</label>'
-            . '<p class="kitgenix-setting-row-desc">' . \esc_html__( 'Add one URL per line. The primary destination stays in the rotation pool automatically.', 'kitgenix-affiliate-link-manager' ) . '</p>'
+            . '<p class="kitgenix-setting-row-desc">' . \esc_html__( 'Add one URL per line. The primary destination stays in the rotation pool automatically. For a weighted split, add a weight after the URL, e.g. "https://example.com/offer-b 30".', 'kitgenix-affiliate-link-manager' ) . '</p>'
             . '</div>'
             . '<div class="kitgenix-setting-row-control"><textarea id="kitgenix_affiliate_rotation_destinations" name="rotation_destinations" rows="4" class="large-text" placeholder="' . \esc_attr__( "https://example.com/offer-a\nhttps://example.com/offer-b", 'kitgenix-affiliate-link-manager' ) . '">' . \esc_textarea( $rotation_destinations ) . '</textarea></div>'
             . '</div>';
+
+        Feature_UI::render_link_fields( $edit_id, 'page' );
 
         echo '<div class="kitgenix-setting-row kitgenix-setting-row-stacked">'
             . '<div class="kitgenix-setting-row-label"><label for="kitgenix_affiliate_group_name">' . \esc_html__( 'Link group', 'kitgenix-affiliate-link-manager' ) . '</label>'
@@ -1210,6 +1260,8 @@ class Settings_UI {
 
         echo '</div>'; // .kitgenix-settings-group
 
+        Feature_UI::render_product_fields( $edit_id );
+
         echo '<div class="kitgenix-button-group">';
         \submit_button( $is_edit ? \__( 'Update Link', 'kitgenix-affiliate-link-manager' ) : \__( 'Add Link', 'kitgenix-affiliate-link-manager' ), 'primary', 'submit', false );
         if ( $is_edit ) {
@@ -1222,6 +1274,7 @@ class Settings_UI {
 
         if ( $is_edit ) {
             self::render_link_analytics_panel( $edit_id );
+            Feature_UI::render_link_panels( $edit_id );
             self::render_link_history_panel( $edit_id, $action_return_args );
         }
 
@@ -1791,6 +1844,7 @@ class Settings_UI {
                 . ' data-fallback-url="' . \esc_attr( $row_fallback_url ) . '"'
                 . ' data-rotation-mode="' . \esc_attr( $row_rotation_mode ) . '"'
                 . ' data-rotation-destinations="' . \esc_attr( $row_rotation_destinations ) . '"'
+                . Feature_UI::row_data_attributes( $link_id ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Returns attributes built with esc_attr().
                 . ' data-rel="' . \esc_attr( $rel_value ) . '"'
                 . ' data-enabled="' . \esc_attr( $row_enabled ? '1' : '0' ) . '"'
                 . ' data-clicks="' . \esc_attr( (string) $clicks ) . '"'
@@ -1922,6 +1976,7 @@ class Settings_UI {
             . '<option value="none">' . \esc_html__( 'No rotation', 'kitgenix-affiliate-link-manager' ) . '</option>'
             . '<option value="sequential">' . \esc_html__( 'Sequential rotation', 'kitgenix-affiliate-link-manager' ) . '</option>'
             . '<option value="random">' . \esc_html__( 'Random rotation', 'kitgenix-affiliate-link-manager' ) . '</option>'
+            . '<option value="weighted">' . \esc_html__( 'Weighted split (A/B test)', 'kitgenix-affiliate-link-manager' ) . '</option>'
             . '</select></div>'
             . '</div>';
 
@@ -1929,6 +1984,8 @@ class Settings_UI {
             . '<div class="kitgenix-setting-row-label"><label for="kitgenix_affiliate_modal_rotation_destinations">' . \esc_html__( 'Additional rotation destinations', 'kitgenix-affiliate-link-manager' ) . '</label></div>'
             . '<div class="kitgenix-setting-row-control"><textarea id="kitgenix_affiliate_modal_rotation_destinations" name="rotation_destinations" rows="4" class="large-text"></textarea></div>'
             . '</div>';
+
+        Feature_UI::render_link_fields( 0, 'modal' );
 
         echo '<div class="kitgenix-setting-row kitgenix-setting-row-stacked">'
             . '<div class="kitgenix-setting-row-label"><label for="kitgenix_affiliate_modal_group_name">' . \esc_html__( 'Link group', 'kitgenix-affiliate-link-manager' ) . '</label></div>'
@@ -2020,18 +2077,19 @@ class Settings_UI {
             $health_timeout = 30;
         }
 
-        echo '<div class="kitgenix-card">';
-        echo '<div class="kitgenix-card-head"><div class="kitgenix-card-head-main"><div class="kitgenix-card-head-text">'
-            . '<h2>' . \esc_html__( 'Redirect Settings', 'kitgenix-affiliate-link-manager' ) . '</h2>'
-            . '<p>' . \esc_html__( 'Control the short link prefix, redirect type, list size, and uninstall behaviour.', 'kitgenix-affiliate-link-manager' ) . '</p>'
-            . '</div></div></div>';
-
-        echo '<div class="kitgenix-card-body">';
-        echo '<form method="post" action="options.php">';
+        // One form wraps every settings card: the option is rebuilt from the whole submission.
+        echo '<form method="post" action="options.php" class="kitgenix-affiliate-settings-form">';
 
         \settings_fields( 'kitgenix_affiliate_link_manager_settings_group' );
         \wp_nonce_field( 'kitgenix_affiliate_link_manager_settings_save', 'kitgenix_affiliate_link_manager_settings_nonce' );
 
+        echo '<div class="kitgenix-card">';
+        echo '<div class="kitgenix-card-head"><div class="kitgenix-card-head-main"><div class="kitgenix-card-head-text">'
+            . '<h2>' . \esc_html__( 'Links & Redirects', 'kitgenix-affiliate-link-manager' ) . '</h2>'
+            . '<p>' . \esc_html__( 'How short links look, how they redirect, and how many show per page.', 'kitgenix-affiliate-link-manager' ) . '</p>'
+            . '</div></div></div>';
+
+        echo '<div class="kitgenix-card-body">';
         echo '<div class="kitgenix-settings-group">';
 
         echo '<div class="kitgenix-setting-row">'
@@ -2057,6 +2115,19 @@ class Settings_UI {
             . '<div class="kitgenix-setting-row-control"><input type="number" id="kitgenix_affiliate_links_per_page" name="' . \esc_attr( Settings::OPTION_NAME ) . '[links_per_page]" value="' . \esc_attr( (string) $links_per_page ) . '" min="10" max="200" step="1" class="small-text" /></div>'
             . '</div>';
 
+        echo '</div>'; // .kitgenix-settings-group
+        echo '</div>'; // .kitgenix-card-body
+        echo '</div>'; // .kitgenix-card
+
+        echo '<div class="kitgenix-card">';
+        echo '<div class="kitgenix-card-head"><div class="kitgenix-card-head-main"><div class="kitgenix-card-head-text">'
+            . '<h2>' . \esc_html__( 'Link Health Checks', 'kitgenix-affiliate-link-manager' ) . '</h2>'
+            . '<p>' . \esc_html__( 'Scheduled checks that catch broken or unreachable destinations.', 'kitgenix-affiliate-link-manager' ) . '</p>'
+            . '</div></div></div>';
+
+        echo '<div class="kitgenix-card-body">';
+        echo '<div class="kitgenix-settings-group">';
+
         echo '<div class="kitgenix-setting-row">'
             . '<div class="kitgenix-setting-row-label"><label for="kitgenix_affiliate_health_check_frequency">' . \esc_html__( 'Health check frequency', 'kitgenix-affiliate-link-manager' ) . '</label>'
             . '<p class="kitgenix-setting-row-desc">' . \esc_html__( 'How often the automated destination health check cron runs.', 'kitgenix-affiliate-link-manager' ) . '</p>'
@@ -2076,6 +2147,23 @@ class Settings_UI {
             . '<div class="kitgenix-setting-row-control"><input type="number" id="kitgenix_affiliate_health_check_timeout" name="' . \esc_attr( Settings::OPTION_NAME ) . '[health_check_timeout]" value="' . \esc_attr( (string) $health_timeout ) . '" min="3" max="30" step="1" class="small-text" /></div>'
             . '</div>';
 
+
+        echo '</div>'; // .kitgenix-settings-group
+        echo '</div>'; // .kitgenix-card-body
+        echo '</div>'; // .kitgenix-card
+
+        Feature_UI::render_settings_cards();
+
+        echo '<div class="kitgenix-card">';
+        echo '<div class="kitgenix-card-head"><div class="kitgenix-card-head-main"><div class="kitgenix-card-head-text">'
+            . '<h2>' . \esc_html__( 'Data & Uninstall', 'kitgenix-affiliate-link-manager' ) . '</h2>'
+            . '<p>' . \esc_html__( 'What happens to your links and click data if the plugin is removed.', 'kitgenix-affiliate-link-manager' ) . '</p>'
+            . '</div></div></div>';
+
+        echo '<div class="kitgenix-card-body">';
+        echo '<div class="kitgenix-settings-group">';
+
+
         echo '<div class="kitgenix-setting-row">'
             . '<div class="kitgenix-setting-row-label"><label for="kitgenix_affiliate_delete_data_on_uninstall">' . \esc_html__( 'Data removal', 'kitgenix-affiliate-link-manager' ) . '</label>'
             . '<p class="kitgenix-setting-row-desc">' . \esc_html__( 'By default, uninstall keeps your links/click data. Enable this only if you want a clean uninstall.', 'kitgenix-affiliate-link-manager' ) . '</p>'
@@ -2090,14 +2178,16 @@ class Settings_UI {
             . '</div>';
 
         echo '</div>'; // .kitgenix-settings-group
-
-        echo '<div class="kitgenix-button-group">';
-        \submit_button( \__( 'Save Settings', 'kitgenix-affiliate-link-manager' ), 'primary', 'submit', false );
-        echo '</div>';
-
-        echo '</form>';
         echo '</div>'; // .kitgenix-card-body
         echo '</div>'; // .kitgenix-card
+
+        // One Save for the whole form. The shared admin script turns this row into a
+        // bar that stays on screen while the form is in view.
+        echo '<p class="submit">';
+        \submit_button( \__( 'Save Settings', 'kitgenix-affiliate-link-manager' ), 'primary', 'submit_all', false );
+        echo '</p>';
+
+        echo '</form>';
     }
 
     private static function render_support_tab( array $settings, string $prefix ): void {
@@ -2212,7 +2302,7 @@ class Settings_UI {
                 'rel'             => $rel,
                 'enabled'         => $enabled,
                 'clicks'          => $clicks,
-            ]
+            ] + Feature_UI::collect_link_fields_from_post()
         );
 
         $base_url = self::get_links_tab_url( $base_args );

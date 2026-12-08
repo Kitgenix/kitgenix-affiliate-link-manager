@@ -232,6 +232,19 @@
         deleteUrl: edit.getAttribute('data-delete-url') || ''
       });
 
+      // 2.3.0 fields: any modal control with data-kitgenix-fill="foo" is filled from the
+      // row link's data-foo attribute, so new fields need no extra JavaScript.
+      if (form) {
+        Array.prototype.forEach.call(form.querySelectorAll('[data-kitgenix-fill]'), function (field) {
+          var value = edit.getAttribute('data-' + field.getAttribute('data-kitgenix-fill')) || '';
+          if (field.type === 'checkbox') {
+            field.checked = value === '1';
+          } else {
+            field.value = value;
+          }
+        });
+      }
+
       if (window.KitgenixAdminUI && typeof window.KitgenixAdminUI.openModal === 'function') {
         window.KitgenixAdminUI.openModal('#kitgenix-affiliate-edit-modal');
       }
@@ -450,7 +463,74 @@
     });
   }
 
+  // Product image picker (media library) on the link form.
+  function bindMediaFields() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-kitgenix-media-field]'), function (wrap) {
+      var chooseBtn = wrap.querySelector('[data-kitgenix-media-choose]');
+      var removeBtn = wrap.querySelector('[data-kitgenix-media-remove]');
+      var idInput = wrap.querySelector('[data-kitgenix-media-id]');
+      var preview = wrap.querySelector('[data-kitgenix-media-preview]');
+      var frame = null;
+
+      if (!chooseBtn || !idInput) return;
+
+      if (!window.wp || !window.wp.media) {
+        chooseBtn.style.display = 'none';
+        return;
+      }
+
+      chooseBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!frame) {
+          frame = window.wp.media({ library: { type: 'image' }, multiple: false });
+          frame.on('select', function () {
+            var attachment = frame.state().get('selection').first().toJSON();
+            idInput.value = attachment.id || '';
+            if (preview) {
+              var sizes = attachment.sizes || {};
+              preview.src = (sizes.thumbnail && sizes.thumbnail.url) || attachment.url || '';
+              preview.style.display = preview.src ? '' : 'none';
+            }
+            if (removeBtn) removeBtn.style.display = '';
+          });
+        }
+        frame.open();
+      });
+
+      if (removeBtn) {
+        removeBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          idInput.value = '0';
+          if (preview) {
+            preview.src = '';
+            preview.style.display = 'none';
+          }
+          removeBtn.style.display = 'none';
+        });
+      }
+    });
+  }
+
+  // Tabs whose panel is rendered on demand (Content, Insights) load their page instead
+  // of switching client-side. Capture phase so this runs before the shared tabs script.
+  document.addEventListener('click', function (e) {
+    var target = e.target;
+    if (target && target.nodeType === 3) target = target.parentElement;
+    if (!target || !target.closest) return;
+
+    var trigger = target.closest('[data-kitgenix-tab]');
+    if (!trigger) return;
+
+    var panel = document.querySelector('[data-kitgenix-tab-panel="' + trigger.getAttribute('data-kitgenix-tab') + '"][data-kitgenix-lazy-url]');
+    if (!panel) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    window.location.href = panel.getAttribute('data-kitgenix-lazy-url');
+  }, true);
+
   document.addEventListener('click', onCopyClick);
+  document.addEventListener('DOMContentLoaded', bindMediaFields);
   document.addEventListener('DOMContentLoaded', bindAutoSlug);
   document.addEventListener('DOMContentLoaded', bindModalEditor);
   document.addEventListener('DOMContentLoaded', bindLinksSearch);

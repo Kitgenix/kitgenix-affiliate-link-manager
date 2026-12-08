@@ -3,13 +3,13 @@ Contributors: kitgenix
 Donate link: https://www.paypal.com/donate/?hosted_button_id=KALF36K6JJ9B2
 Tags: affiliate links, affiliate marketing, link management, click tracking, redirects
 Requires at least: 6.0
-Tested up to: 7.4
+Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-Manage branded affiliate links, redirects, click analytics, scheduling, rotation and link health from WordPress.
+Branded affiliate links and redirects, with content scanning, disclosures, product boxes, geo rules, A/B tests and link health.
 
 == Description ==
 
@@ -21,126 +21,122 @@ Learn more about the developer behind the plugin at [Kitgenix](https://kitgenix.
 
 = Key Features =
 
-* Create branded short URLs on your own WordPress domain.
-* Configure the global redirect prefix used before link slugs.
-* Change destinations without changing the public short URL.
-* See who changed a link destination and when, and restore an earlier address with one click.
-* Insert and search saved affiliate links from the block editor without copying slugs manually.
-* Enable or disable individual links without deleting them.
-* Choose the redirect status used for managed links.
-* Add `nofollow`, `sponsored`, or `nofollow sponsored` relationship guidance to link records.
-* Schedule when links become active and when they expire, with a fallback URL for other cases.
-* Rotate one public link across several destination URLs using sequential or random rotation.
-* Organise links with groups and tags; search, filter, sort, duplicate and bulk-manage records.
-* Record aggregate click analytics without storing visitor IP addresses.
-* Run automatic and manual destination health checks.
-* Import and export links using CSV and JSON workflows.
-* Manage links programmatically through authenticated REST API routes or WP-CLI.
+* Branded short URLs on your own domain, with a configurable prefix and redirect status.
+* Change destinations without changing the public URL, with a change history and one-click restore.
+* Insert saved links from the block editor.
+* Schedule start and expiry dates, with a fallback URL.
+* Rotate one link across several destinations: sequential, random or weighted.
+* Send visitors to different destinations by country, device or operating system.
+* Find raw affiliate URLs in your posts and convert them to managed links in bulk, with undo.
+* Auto-link chosen keywords to managed links.
+* Add affiliate disclosures automatically, and see which posts are missing one.
+* Product boxes and comparison tables (blocks and shortcodes), with optional Product/Review schema.
+* Measure conversions by postback or WooCommerce and get a plain-language A/B winner report.
+* A content health worklist, health trend chart, email digest and dashboard widget.
+* Groups, tags, bulk actions, CSV/JSON import and export, REST API and WP-CLI.
+* Aggregate click analytics and destination health checks, with no visitor IP addresses stored.
 
 See the "Other Notes" section below for full details on each feature area.
 
 == Other Notes ==
 
-= Branded Redirects and Stable Short Links =
+= Branded Redirects =
 
-Each managed link has a WordPress-controlled slug. The plugin combines that slug with the configured redirect prefix to create the public-facing URL. A prefix such as `go` and a slug such as `hosting-offer` produces a route similar to `/go/hosting-offer/`.
+Each link combines its slug with the redirect prefix, so a prefix of `go` and a slug of `hosting-offer` gives `/go/hosting-offer/`. On each visit the plugin checks that the link is enabled and active, applies any schedule, rules and rotation, records an aggregate click and redirects with the configured status. Change the destination at any time and the public URL stays the same.
 
-When a visitor requests that route, the redirect layer resolves the matching link, checks whether it is enabled and currently active, evaluates any start/expiry rules, chooses the appropriate destination, records the aggregate click event and then issues the configured redirect. The underlying affiliate URL can be changed later while the public URL remains stable.
+= Block Editor Link Picker =
 
-The managed link records are stored in the private `kitgenix_aff_link` post type. Groups use the `kitgenix_aff_group` taxonomy and tags use `kitgenix_aff_tag`, allowing large collections of campaigns to be organised without exposing those records as normal public posts.
+The picker is a text-formatting option, not a block, so the inserter's "+" menu won't find it. Select text in a Paragraph, Heading, List or similar block, open the toolbar's **More rich text controls** menu (next to Bold, Italic and Link) and choose **Affiliate link**. Search your saved links and pick one: the text is linked to its short URL with the link's `rel` value. With no text selected, the link name is inserted. An "Open in new tab" toggle is included, and the same button changes or removes an existing affiliate link.
 
-= Block Editor Affiliate Link Picker =
+The picker shows link names and short URLs only, never destinations. It appears for users who can `edit_posts` (filterable with `kitgenix_affiliate_picker_capability`).
 
-This is a text-formatting option inside text blocks (Paragraph, Heading, List, and similar) - not a separate block you add from the block inserter's "+" menu, so searching the inserter for "Affiliate link" will not find it.
+= Destination History =
 
-To use it: select some text inside a text block, then open the block toolbar's **More rich text controls** button - the small overflow/chevron icon next to Bold, Italic and Link - and choose **Affiliate link**. That opens a searchable list of saved links; pick one and the selected text is linked to its branded short URL, with the link's `rel` value applied automatically. If no text is selected, the link name is inserted for you. An "Open in new tab" toggle is included, and the same button can change or remove an existing affiliate link.
+Every destination change records the old and new address, who made the change, when, and where it came from (admin screen, REST API, WP-CLI, import, duplicate or restore). Open a link's **Edit** screen or its **History** row action to review changes and restore an earlier address with one click.
 
-Anyone who can write posts can use the picker. It only shows link names and short URLs, never the underlying affiliate destinations. The button only appears for users who can `edit_posts` (filterable with `kitgenix_affiliate_picker_capability`); a user without that capability won't see it at all, with no error shown.
+= Scheduling and Fallbacks =
 
-= Destination Change History =
+Each link can have a start and an expiry time, checked when the link is visited. A fallback URL is used before the start, after expiry, or whenever the normal destination should not be used, so older content never sends visitors to a dead offer.
 
-Every time a link's destination changes, the plugin records the previous and new address, who made the change, when it happened, and where it came from (admin screen, REST API, WP-CLI, import, duplicate or restore). The original address is recorded when a link is created.
+= Rotation and A/B Splits =
 
-Open a link's **Edit** screen (or use the **History** row action) to review the changes. You can restore an earlier address with one click if a merchant URL was changed by mistake.
+One link can rotate across several destinations: in sequence, at random, or as a **Weighted split (A/B test)**. Set the primary destination's weight in its own field and add a number after each extra URL (for example `https://example.com/offer-b 30`). Destinations without a weight share whatever is left.
 
-= Scheduling, Expiry and Fallback Destinations =
+= Geo and Device Rules =
 
-Campaigns frequently have start dates, expiry dates or time-sensitive offers. Each link can store a start timestamp and expiry timestamp so the redirect state is evaluated automatically at request time.
+Each link can have up to 25 rules, one per line:
 
-A fallback URL can be used when the normal destination should not be used. This is useful for expired promotions, not-yet-active campaigns, retired products or other cases where sending a visitor to an alternative page is better than leaving a dead affiliate link in published content.
+`country: GB, IE => https://example.co.uk/offer`
+`device: mobile => https://example.com/mobile-offer`
+`os: ios => https://apps.apple.com/app/example`
 
-Because the schedule is evaluated by the redirect resolver, the behaviour is functional rather than a wp-admin label only.
+The first matching rule wins, before rotation is applied. Country codes are two letters (`UK` is read as `GB`, and `EU` matches any EU member state). Devices are `mobile`, `tablet` and `desktop`. Operating systems are `ios`, `android`, `windows`, `macos`, `linux` and `chromeos`.
 
-= Destination Rotation =
+The country comes from the first source available:
 
-A single branded link can distribute requests across a pool of destinations. The plugin supports no rotation, sequential rotation and random rotation. The primary destination and additional rotation destinations form the available pool used by the redirect logic.
+* Cloudflare's `CF-IPCountry` header. It is only trusted for requests that really come from a Cloudflare IP range, or through a proxy trusted by Kitgenix Captcha for Cloudflare Turnstile, so visitors cannot spoof it.
+* A GeoIP variable set by your web server, such as `GEOIP_COUNTRY_CODE` or `MM_COUNTRY_CODE`.
+* A local `.mmdb` country database you upload, such as GeoLite2-Country, DB-IP Lite or IP2Location LITE.
+* WooCommerce's geolocation, if WooCommerce is active.
 
-Rotation can be useful for publishers testing several offers, balancing traffic between equivalent landing pages, or maintaining one memorable public URL while working with multiple destination URLs.
+No external lookup is made and the country is never stored. Choose a source, or turn detection off, under **Settings > Geo & Device Targeting**.
 
-= Link Groups, Tags and Bulk Administration =
+= Conversion Goals and the Winner Report =
 
-Groups and tags provide two layers of organisation. The admin interface also includes search, filtering, sorting and bulk operations, making it practical to manage more than a handful of redirects.
+Rotating, split and geo-ruled links count clicks for each destination. To see which destination earns, add a conversion goal:
 
-Bulk tools include assigning groups and adding tags to selected links. Existing links can be duplicated to create a new campaign from a known configuration, and links can be enabled or disabled independently of deletion.
+* **Postback.** Set the link's **Click ID parameter** to your network's sub-ID parameter (for example `subid`, `clickref` or `afftrack`). The redirect adds a reference such as `kalm42xa1b2c3d4e5f6` that identifies the link and destination, never the visitor. Paste the postback URL from **Settings > Conversion Tracking** into your network. It is protected by a secret token you can regenerate, accepts an optional `amount`, and `&pixel=1` returns a 1×1 image for pixel-only networks.
+* **WooCommerce.** For links that point at your own store, turn on **WooCommerce attribution** (off by default). A first-party cookie carries the reference to checkout, and paid orders count as conversions with their total as revenue.
 
-= Aggregate Click Analytics =
+The **Insights** tab and each link's edit screen give a plain-language result, for example "Destination B is converting at 1.8× Destination A, with 1,240 clicks so far", and say whether the difference is significant at 95% confidence or still too early to call.
 
-The analytics subsystem stores daily aggregate statistics in the plugin-owned `{prefix}kitgenix_aff_click_stats` database table. It can report total clicks, recent click trends and breakdowns by source, placement and normalised referrer host.
+= Content Scanner and Bulk Converter =
 
-The click-statistics implementation is intentionally aggregate. It does not store the visitor's IP address, full browser user-agent, full referring URL, tracking cookie or browser fingerprint as part of the analytics record. Referrer data used for reporting is reduced to the host before storage.
+The **Content** tab indexes your posts and pages in the background and lists the raw affiliate URLs that are not yet managed links. It recognises Amazon (including short links), Awin, CJ, ShareASale, Impact, Rakuten, ClickBank and eBay Partner Network, and you can add your own host patterns under **Settings > Content Scanning**.
 
-The plugin also maintains link-level click totals and cached overview data so the admin interface does not need to reconstruct every summary on every page load.
+Each raw URL is shown with its network, the posts that use it, a suggested name and any existing managed link for the same destination. Tick the URLs to convert and the plugin creates (or reuses) a managed link for each, replaces the raw URL in every post with the short link, and saves a revision of each post first. Each batch can be undone from **Recent Conversions**. Posts are re-indexed when saved, and the whole site is re-scanned weekly.
 
-= Affiliate Destination Health Checks =
+= Keyword Auto-Linking =
 
-Managed destinations can become unavailable, start returning errors or redirect somewhere unexpected. The health-check system can inspect configured destinations and retain the resulting status, message, HTTP code, final URL, redirect-hop count and time of the last check.
+Give a link keywords and the first mention of each keyword in your posts is linked when the page is shown. Post content in the database is not changed. Limits per post and per keyword, case sensitivity, post types and excluded posts are configurable. Headings, existing links, code, buttons and elements marked `data-kitgenix-noautolink` are skipped, as is any keyword in a post that already links to that affiliate link.
 
-Health checks can run automatically using WordPress scheduled events or can be started manually for a link. The automatic checker processes the catalogue in batches and maintains a cursor/summary so a large link library does not need to be tested in one request.
+= Affiliate Disclosures =
 
-Health checking sends a normal server-side HTTP request to the destination selected by the site administrator. The destination website therefore receives ordinary request/network information. The plugin does not send those checks through a Kitgenix proxy.
+Automatic disclosures add your text at the top, bottom or both ends of posts that contain a managed link, in a box, plain or italic style. Posts that already have a disclosure are skipped: the `[kitgenix_affiliate_disclosure]` shortcode, the **Affiliate Disclosure** block, or one of your configured phrases (such as "as an Amazon Associate"). The **Content** tab lists posts with affiliate links that will show no disclosure. The full compliance report is available from the REST API and `wp kitgenix-affiliate content compliance`.
 
-= CSV and JSON Portability =
+= Product Boxes, Comparison Tables and Schema =
 
-Import/export tools are available for administrators who need to move links between WordPress environments or update them in bulk. CSV output includes protection against spreadsheet-formula injection, and JSON is available where a structured interchange format is more convenient.
+Each link can store a product title, description, price and currency, rating, image, button text, badge, pros, cons and specifications. Type them in, or click **Fill empty fields from the destination page** (or **Refresh snapshot**) to read the merchant page's Product structured data or Open Graph tags once and copy the image to your Media Library. Nothing is fetched again unless you ask, and no merchant API or key is needed.
 
-Import processing validates and normalises incoming records and uses bounded batch sizes. Existing records can be matched according to the supported import workflow instead of every import being treated as a completely new link.
+Show them with the **Affiliate Product Box** block or `[kitgenix_affiliate_product id="123"]`, and the **Affiliate Comparison Table** block or `[kitgenix_affiliate_comparison ids="12,15,18" highlight="15"]`. Buttons always use the branded link and its `rel` value, and a small stylesheet loads only on pages that use them.
 
-= REST API for Affiliate Links =
+With **Settings > Structured Data** turned on, posts that link to or show products with a price or rating get `Product` JSON-LD with an `Offer` and a `Review` (including pros and cons), or an `ItemList` for several products. It is skipped when the post content already contains Product, Review or ItemList JSON-LD. SEO plugins that add Product schema in the page head are not detected, so turn one of them off for review posts.
 
-The authenticated REST namespace is:
+= Content Health Dashboard =
 
-`kitgenix-affiliate-link-manager/v1`
+The **Insights** tab ranks the posts that most need attention: broken, warning, disabled, expired or unchecked links; links that no longer exist; raw affiliate URLs; missing disclosures; missing product schema; and affiliate clicks that have halved. Posts that send the most affiliate clicks come first. It also shows a link health trend chart (with a table view) and the conversion test results. An optional daily or weekly email digest and a Dashboard widget summarise the same information. To rank posts, the plugin keeps a daily count of clicks per post and link, with nothing about the visitor.
 
-The codebase implements routes for listing, creating, reading, updating and deleting links, plus import/export, enable/disable, duplication, click-reset, health-check, destination-history and destination-restore actions. Collection requests support common filters such as search, group, tag, enabled state, ordering and pagination.
+= Organising Links =
 
-REST management is protected by the plugin's management capability checks; the plugin does not expose anonymous link administration. The block editor's read-only `GET /links/picker` search route only needs the `edit_posts` capability.
+Groups, tags, search, filters, sorting and bulk actions keep large link libraries manageable. Links can be duplicated, enabled or disabled without deleting them, and imported or exported as CSV or JSON. Imports are validated and processed in batches, and CSV exports guard against spreadsheet formula injection.
 
-= WP-CLI =
+= Click Analytics =
 
-The command base is:
+Daily click totals per link, source, placement and referrer host are stored in the plugin's own `{prefix}kitgenix_aff_click_stats` table. No IP address, full user agent, full referrer URL, cookie or fingerprint is stored.
 
-`wp kitgenix-affiliate link`
+= Destination Health Checks =
 
-Implemented commands include `get`, `create`, `update`, `disable`, `enable`, `duplicate`, `reset-clicks`, `check-health`, `history`, `restore-destination`, `delete`, `export` and `import`.
-
-These commands make the plugin suitable for scripted migrations, deployment workflows and administrators who prefer command-line management.
-
-= Privacy-Focused, WordPress-Native Storage =
-
-Link records, taxonomies, settings, logs and aggregate analytics are stored in WordPress or the site's own database. The plugin uses WordPress posts, metadata, taxonomies, options, scheduled events, the HTTP API, REST API and capability/nonce controls.
-
-There is no remote Kitgenix click-tracking account required to create or use links. External network activity is limited to actions that inherently require it, such as redirecting a visitor to the destination, checking a destination's health, retrieving public Kitgenix plugin information for the shared admin Hub, or loading the disclosed admin font service.
+Scheduled or on-demand checks record each destination's status, HTTP code, final URL, redirect hops and last check time. Large libraries are checked in batches. Each check is a normal server-side request from your site to the destination, never through a Kitgenix service.
 
 = Typical Use Cases =
 
-* Affiliate marketing links in comparison articles and product reviews.
-* Branded `/go/` links in newsletters or social campaigns.
-* Stable URLs for printed material and QR codes.
-* Time-limited promotions that should start or expire automatically.
-* Campaign links that need a safe fallback after an offer ends.
-* Testing or distributing traffic across multiple destinations.
-* Agencies managing many partner links from one WordPress dashboard.
-* Sites that need aggregate click reporting without visitor-level profiling.
+* Affiliate links in reviews and comparison articles.
+* Branded `/go/` links in newsletters, social posts, print and QR codes.
+* Time-limited offers that start and end automatically, with a safe fallback.
+* Testing several destinations to find the one that converts.
+* Sending visitors to the right regional store or app store.
+* Cleaning up years of raw affiliate URLs in old posts.
+* Agencies managing many partner links from one dashboard.
 
 == Installation ==
 
@@ -149,31 +145,26 @@ There is no remote Kitgenix click-tracking account required to create or use lin
 3. Open the Kitgenix Affiliate Link Manager admin screen.
 4. Review the redirect prefix and redirect behaviour before publishing links.
 5. Create an affiliate link, choose its slug, and enter the destination URL.
-6. Add optional scheduling, fallback, rotation, group, tag, and campaign-note settings as required.
+6. Add optional scheduling, fallback, rotation, geo/device rules, keywords, product details, group, tag, and campaign-note settings as required.
 7. Test the branded redirect before using it in a live campaign.
 8. If destination health checking is enabled, review the health-check interval and timeout for your hosting environment.
+9. Optionally, open the **Content** tab and run a scan to find raw affiliate URLs, and review the disclosure, auto-linking and structured data settings.
 
 After changing a redirect prefix, visit **Settings > Permalinks** and save if WordPress rewrite rules need to be refreshed on your environment.
 
-== Configuration ==
+= Settings overview =
 
-= Redirect prefix =
-
-The prefix forms the path before each link slug. For example, a prefix of `go` and slug of `example-offer` produces a public path similar to `/go/example-offer/`.
-
-Choose a prefix that does not conflict with an existing page, post, taxonomy, endpoint, or other rewrite rule.
-
-= Redirect status =
-
-The plugin allows the redirect status to be configured and exposes a developer filter before the final redirect is issued. Select the status that matches how you intend the branded URL to behave and how permanent the destination relationship is.
-
-= Health-check timing =
-
-Health checks create outbound requests to configured destination URLs. A very aggressive schedule on a site with thousands of links can create unnecessary background HTTP traffic. Use a frequency and timeout appropriate for your catalogue size and hosting limits.
-
-= Uninstall cleanup =
-
-The settings include an uninstall-data choice. By default, uninstall is conservative so an accidental plugin deletion does not automatically destroy affiliate link records and analytics. Enable deletion only when you intentionally want plugin-owned data removed during uninstall.
+* **Redirect prefix** - the path before each slug, such as `go`. Choose one that does not clash with an existing page, post, taxonomy, endpoint or rewrite rule.
+* **Redirect status** - the HTTP status used for redirects. Developers can change it with the `kitgenix_affiliate_redirect_status` filter.
+* **Health-check timing** - how often destinations are checked and the request timeout. Avoid very frequent checks on sites with thousands of links.
+* **Disclosure & Compliance** (off by default) - the disclosure text, position (top, bottom or both), style (box, plain or italic), post types, and the phrases that count as an existing hand-written disclosure.
+* **Keyword Auto-linking** (off by default) - maximum links per post (default 3) and per keyword (default 1), post types, excluded post IDs, case sensitivity and whether links open in a new tab. Keywords are set on each link.
+* **Content Scanning** - the post types to index (default posts and pages) and any extra affiliate host patterns, one per line.
+* **Geo & Device Targeting** - where the country comes from: automatic (the default), Cloudflare only, server GeoIP only, local database only, WooCommerce only, or off. A local `.mmdb` path can be absolute or relative to the uploads folder.
+* **Conversion Tracking** - the postback URL and its secret token, plus WooCommerce attribution and its cookie lifetime (1 to 90 days, default 30).
+* **Content Health** - days before a link counts as not recently checked (default 7), the email digest frequency (off, daily or weekly) and recipients, and the Dashboard widget.
+* **Structured Data** (off by default) - Product/Review JSON-LD and the default currency for prices without a currency symbol.
+* **Uninstall cleanup** - off by default, so deleting the plugin does not destroy your links and analytics. Turn it on only when you want plugin data removed.
 
 == Frequently Asked Questions ==
 
@@ -207,7 +198,7 @@ Yes. Link records support start and expiry timestamps. A fallback URL can also b
 
 = Can one link rotate between several destinations? =
 
-Yes. The code supports a rotation mode and a pool of rotation destinations on each link.
+Yes. Choose sequential, random or weighted rotation and add extra destinations. Weighted rotation lets you split traffic by percentage, and with a conversion goal the plugin tells you which destination converts better.
 
 = Can I organise a large number of links? =
 
@@ -219,15 +210,111 @@ Yes. CSV and JSON workflows are implemented. The CSV exporter also neutralises v
 
 = Is there a REST API? =
 
-Yes. The plugin provides authenticated management routes under `kitgenix-affiliate-link-manager/v1` for listing, creating, updating, deleting, importing, exporting, enabling/disabling, duplicating, resetting click counts, and checking destination health.
+Yes. The authenticated namespace is `kitgenix-affiliate-link-manager/v1`. It has routes to list, create, read, update and delete links, plus import and export, enable and disable, duplicate, reset clicks, health checks, destination history and restore. Collections can be filtered by search, group, tag and enabled state, and ordered and paginated.
+
+It also covers a link's A/B results (`/links/{id}/variants`) and product snapshot fetch (`/links/{id}/product/fetch`), content scanning, conversion and undo (`/content/...`), and the worklist, compliance, structured data and health trend reports (`/insights/...`). Link create and update accept `primary_weight`, `rotation_weights`, `geo_rules`, `click_id_param`, `keywords` and `product`.
+
+Management routes require the plugin's management capability. The block editor's read-only `GET /links/picker` search only needs `edit_posts`. The one public route is the conversion postback (`/postback`), which only accepts requests carrying the site's secret token and only records an aggregate conversion count.
 
 = Is WP-CLI supported? =
 
-Yes. Use `wp kitgenix-affiliate link` and one of the implemented subcommands.
+Yes. `wp kitgenix-affiliate link` supports `get`, `create`, `update`, `disable`, `enable`, `duplicate`, `reset-clicks`, `check-health`, `history`, `restore-destination`, `delete`, `export`, `import`, `variants` and `fetch-product`. `create` and `update` also accept `--primary-weight`, `--geo-rules`, `--keywords` and `--click-id-param`.
+
+`wp kitgenix-affiliate content` supports `scan`, `raw-links`, `convert` (by URL, or `--all` / `--network=<network>`, with `--yes` to skip the prompt), `undo`, `conversions`, `worklist`, `compliance` and `digest`.
+
+= How do I convert the raw affiliate URLs already in my posts? =
+
+Open the **Content** tab and click **Scan content**. Tick the URLs you want to convert, check the suggested link names, and click **Convert selected**. Each post is saved with a revision, and the whole batch can be undone from **Recent Conversions**.
+
+= Does auto-linking change my post content? =
+
+No. Keywords are linked when the page is shown, so turning auto-linking off removes them straight away. Only the bulk converter on the Content tab edits post content, and it saves a revision first.
+
+= Will the disclosure be added twice if I already have one? =
+
+No. Posts that already contain the disclosure shortcode or block, or any of your disclosure phrases, are skipped. Add your own wording under **Settings > Disclosure & Compliance** if your hand-written disclosures use different phrasing.
+
+= Do product boxes call Amazon or another merchant API? =
+
+No. Product details are a saved snapshot. You can type them in, or fetch them once from the merchant's product page with **Fill empty fields from the destination page**. Some large stores block automated requests. If the fetch fails, enter the details by hand.
+
+= How does geo targeting know the visitor's country without sending their IP anywhere? =
+
+It uses Cloudflare's country header (only when the request really comes through Cloudflare), a country variable from your web server, a local `.mmdb` database file you upload, or WooCommerce's geolocation. None of these send the visitor's IP to a third party from this plugin, and the country is not stored.
+
+= Does conversion tracking use cookies or identify visitors? =
+
+Postback tracking adds a reference to the outgoing link that identifies only the link and destination, not the visitor, and sets no cookie. WooCommerce attribution, which is off by default, sets one first-party cookie on your own domain when a managed link sends someone to your own store. That cookie holds the same anonymous reference and is cleared when an order is placed. Results are stored as daily totals per destination.
 
 = Will uninstall delete all affiliate links? =
 
-Not by default. The uninstall behaviour is intentionally conservative. If the delete-data-on-uninstall setting is enabled, the plugin can remove its affiliate link records and plugin-owned analytics data during uninstall.
+Not by default. Uninstall keeps your affiliate links and analytics so deleting the plugin does not destroy campaign history.
+
+If you turn on the delete-data-on-uninstall setting first, uninstall removes the plugin's link posts, their metadata and terms (including product details), options, transients, conversion history, the postback token and the three aggregate tables. Check your backups before turning this on for a live site.
+
+Settings, the content index stored on your posts, scan progress, the keyword map and the health trend are always removed. Your post content is never changed by uninstalling. Links already converted by the bulk converter stay as branded short links, which stop working once the plugin is gone, so undo any conversions you want reversed (or use a redirect plugin) first. Product images already copied into the Media Library stay there.
+
+= Is the plugin secure, and what does it store about visitors? =
+
+Link management is an authenticated admin task. Admin actions check WordPress capabilities and nonces, REST management routes check permissions, and every stored field is sanitised for its purpose. The public postback route needs a secret token that only administrators can see or regenerate, compared in constant time. The content converter only edits posts when an administrator confirms a conversion, and saves a revision first.
+
+Analytics are aggregate, not visitor profiles. The plugin stores daily totals: clicks per link, source, placement and referrer host; clicks, conversions and revenue per destination; and clicks per referring post on your site. It never stores IP addresses, full user agents, full referrer URLs or fingerprints. Geo and device rules read the visitor's country, device and operating system for the current redirect only.
+
+The conversion reference added to outgoing links identifies the link and destination, never the visitor. When the optional WooCommerce attribution is on, a first-party, HttpOnly `kitgenix_aff_ref` cookie holding that reference is set for redirects to your own store. It lasts 1 to 90 days (default 30) or until an order is placed. If you turn it on, mention it in your cookie or privacy policy.
+
+You remain responsible for making sure your affiliate links, disclosures and analytics meet the privacy, advertising and affiliate rules that apply to your site.
+
+= Where does the plugin store its data? =
+
+Links are private `kitgenix_aff_link` posts, organised with the `kitgenix_aff_group` and `kitgenix_aff_tag` taxonomies. Post meta holds each link's destination, click count, `rel` value, enabled state, campaign note, schedule, fallback, rotation and weights, geo/device rules, click ID parameter, keywords, product details (`_kitgenix_affiliate_product`), health fields and capped destination history. Scanned posts carry `_kitgenix_aff_index`, `_kitgenix_aff_has_links` and `_kitgenix_aff_raw_count`.
+
+The plugin's own aggregate tables are `{prefix}kitgenix_aff_click_stats` (daily clicks per link, source, placement and referrer host), `{prefix}kitgenix_aff_variant_stats` (daily clicks, conversions and revenue per destination) and `{prefix}kitgenix_aff_post_clicks` (daily clicks per referring post and link).
+
+Settings are stored in `kitgenix_affiliate_link_manager_settings`. Other options hold the analytics schema version, totals, health-check progress and trend, the event log, scan progress, the keyword map, conversion batches (for undo) and the postback token.
+
+Blocks: `kitgenix-affiliate/product-box`, `kitgenix-affiliate/comparison-table` and `kitgenix-affiliate/disclosure`. Shortcodes: `[kitgenix_affiliate_product id=""]`, `[kitgenix_affiliate_comparison ids="" highlight=""]` and `[kitgenix_affiliate_disclosure]`.
+
+= Which hooks can developers use? =
+
+Filters:
+
+* `kitgenix_affiliate_destination_url` - the resolved destination before redirect.
+* `kitgenix_affiliate_redirect_status` - the HTTP redirect status.
+* `kitgenix_affiliate_slug_cache_ttl` - the slug lookup cache lifetime.
+* `kitgenix_affiliate_manage_capability` - the capability needed to manage links.
+* `kitgenix_affiliate_picker_capability` - the capability needed for the block editor picker. Default: `edit_posts`.
+* `kitgenix_affiliate_health_check_timeout` - the health-check timeout.
+* `kitgenix_affiliate_max_import_items` - the maximum import rows. Default: 2,000.
+* `kitgenix_affiliate_list_records_limit` - the maximum records loaded by REST/WP-CLI lists, exports and matching. Default: 5,000.
+* `kitgenix_affiliate_destination_history_limit` - history entries kept per link. Default: 50.
+* `kitgenix_affiliate_redirect_no_cache` - return false to let page caches cache redirects. Default: true.
+* `kitgenix_affiliate_network_patterns` - the affiliate networks the scanner recognises.
+* `kitgenix_affiliate_scan_post_types` - the post types the scanner indexes.
+* `kitgenix_affiliate_autolink_should_run` - stop auto-linking for a post. Receives `$should_run, $post`.
+* `kitgenix_affiliate_autolink_excluded` - exclude a post from auto-linking. Receives `$excluded, $post_id`.
+* `kitgenix_affiliate_autolink_html` - the markup of an auto-inserted link. Receives `$html, $link_id, $text`.
+* `kitgenix_affiliate_disclosure_should_insert` - stop the automatic disclosure for a post. Receives `$should_insert, $post, $content`.
+* `kitgenix_affiliate_disclosure_html` - the disclosure markup. Receives `$html, $style, $text`.
+* `kitgenix_affiliate_disclosure_phrases` - the phrases that count as an existing disclosure.
+* `kitgenix_affiliate_product_box_html` - product box markup. Receives `$html, $link_id, $product, $args`.
+* `kitgenix_affiliate_comparison_table_html` - comparison table markup. Receives `$html, $link_ids, $highlight_id`.
+* `kitgenix_affiliate_product_button_text` - the default button label ("Check price").
+* `kitgenix_affiliate_structured_data` - change or remove a post's Product/Review JSON-LD. Receives `$schema, $post, $link_ids`.
+* `kitgenix_affiliate_schema_report_min_links` - links a post needs before missing schema is reported. Default: 3.
+* `kitgenix_affiliate_worklist_issue_types` - worklist issue labels and weights.
+* `kitgenix_affiliate_post_traffic_estimate` - your own traffic figure for ranking a post. Receives `$clicks, $post_id`.
+* `kitgenix_affiliate_pre_visitor_country` - return a two-letter code to skip country detection.
+* `kitgenix_affiliate_visitor_country` - the detected country. Receives `$country, $source`.
+* `kitgenix_affiliate_trust_cloudflare_country` - force trust of `CF-IPCountry`. Receives `$trust, $remote_addr`.
+* `kitgenix_affiliate_cloudflare_ip_ranges` - the Cloudflare IP ranges used for that check.
+* `kitgenix_affiliate_client_ip` - the client IP used for local GeoIP lookups.
+
+Actions:
+
+* `kitgenix_affiliate_redirected` - after the click is counted, just before the redirect. Receives the post ID, slug, destination and HTTP status.
+* `kitgenix_affiliate_conversion_recorded` - when a postback is accepted. Receives the link ID, destination key and amount.
+
+Scheduled events: `kitgenix_affiliate_run_health_checks` and `kitgenix_affiliate_run_health_checks_once` (with a custom `kitgenix_affiliate_thirty_minutes` schedule for the 30-minute interval), `kitgenix_affiliate_content_scan`, `kitgenix_affiliate_content_rescan_weekly` and `kitgenix_affiliate_send_digest`. If WP-Cron is not running, a stalled scan continues when the Content or Insights tab is opened.
 
 == Screenshots ==
 
@@ -239,69 +326,6 @@ Not by default. The uninstall behaviour is intentionally conservative. If the de
 6. CSV/JSON import panel for moving or updating link records.
 7. Searchable activity log with diagnostic context and outcomes.
 
-== Developers ==
-
-= Data model =
-
-Private post type: `kitgenix_aff_link`
-
-Taxonomies:
-
-* `kitgenix_aff_group`
-* `kitgenix_aff_tag`
-
-Primary post meta includes destination URL, click count, rel guidance, enabled state, campaign note, schedule timestamps, fallback URL, rotation settings, destination-health fields, and the capped destination change history.
-
-The plugin-owned aggregate analytics table is:
-
-`{prefix}kitgenix_aff_click_stats`
-
-The main settings option is:
-
-`kitgenix_affiliate_link_manager_settings`
-
-Additional options are used for analytics schema versioning, aggregate totals, destination-health progress/summary, and the event log.
-
-= REST namespace =
-
-`kitgenix-affiliate-link-manager/v1`
-
-See the Description section above for the route list.
-
-= WP-CLI base command =
-
-`wp kitgenix-affiliate link`
-
-= Filters =
-
-* `kitgenix_affiliate_destination_url` - filter the resolved destination before redirect.
-* `kitgenix_affiliate_redirect_status` - filter the HTTP redirect status.
-* `kitgenix_affiliate_slug_cache_ttl` - adjust the redirect slug-lookup cache TTL.
-* `kitgenix_affiliate_manage_capability` - change the capability required to manage affiliate links.
-* `kitgenix_affiliate_health_check_timeout` - adjust destination health-check timeout.
-* `kitgenix_affiliate_max_import_items` - adjust the maximum number of import rows. Default: 2,000.
-* `kitgenix_affiliate_list_records_limit` - adjust the internal maximum records loaded by applicable REST/WP-CLI list, export, and matching operations. Default: 5,000.
-* `kitgenix_affiliate_picker_capability` - change the capability required to use the block editor link picker. Default: `edit_posts`.
-* `kitgenix_affiliate_destination_history_limit` - adjust how many destination history entries are kept per link. Default: 50.
-
-= Actions =
-
-* `kitgenix_affiliate_redirected` - fires after click counting and immediately before the redirect exits. The action receives the post ID, slug, destination, and HTTP status.
-
-= Scheduled events =
-
-The health checker uses plugin scheduled events including `kitgenix_affiliate_run_health_checks` and `kitgenix_affiliate_run_health_checks_once`. A custom `kitgenix_affiliate_thirty_minutes` schedule is registered when the 30-minute interval is used.
-
-== Security & Privacy ==
-
-The plugin is designed so that link management remains an authenticated WordPress administration task. Admin operations use WordPress capabilities and nonce validation where appropriate, and REST management endpoints apply permission checks.
-
-Redirect input and stored fields are sanitised/normalised according to their purpose. Health-check and redirect destinations are URL values supplied by authorised site administrators.
-
-Click analytics are aggregate rather than a persistent visitor profile. The analytics table does not store visitor IP addresses, full user-agent strings, full referrer URLs, cookies, or device fingerprints. Source, placement, and normalised referrer host can be stored as aggregate dimensions.
-
-The plugin can make outbound HTTP requests to administrator-configured destination URLs for health checking. Site owners remain responsible for ensuring their use of affiliate links, analytics, and any destination services complies with applicable privacy, disclosure, advertising, and affiliate-marketing requirements.
-
 == External Services ==
 
 = Affiliate destination websites =
@@ -312,6 +336,18 @@ When a visitor follows a branded affiliate link, their browser is redirected to 
 
 When destination health checks run, WordPress sends a server-side HTTP request to the destination URL configured for the affiliate link. This is required to determine response status, redirects, and final destination health. The remote destination may receive the requesting server's IP address and standard HTTP request information.
 
+= Product snapshot fetching =
+
+When an administrator clicks **Fill empty fields from the destination page** or **Refresh snapshot** on a link (or uses the matching REST route or `wp kitgenix-affiliate link fetch-product`), WordPress requests that link's destination page once. It reads the page's product structured data or Open Graph tags, and may download the product image into the Media Library. The request uses WordPress's safe HTTP API, is limited to 1 MB, and never runs automatically or for visitors. The merchant receives your server's IP address and standard request information, under its own terms and privacy policy.
+
+= Country detection =
+
+Geo rules do not call an external GeoIP service. They use request headers your CDN already sends, server variables, an optional local database file you provide, or WooCommerce's geolocation. If you use WooCommerce geolocation, WooCommerce's own database download settings apply.
+
+= Email digest =
+
+The optional content health digest is sent through your site's own `wp_mail()` setup to the addresses you configure.
+
 = WordPress.org plugin information =
 
 The shared Kitgenix admin interface can request public plugin-directory information from WordPress.org, such as active-install or rating/media information used in Kitgenix screens. This request is administrative and is not required for public affiliate-link redirects.
@@ -319,12 +355,6 @@ The shared Kitgenix admin interface can request public plugin-directory informat
 WordPress.org terms/privacy: https://wordpress.org/about/privacy/
 
 The plugin does not require a Kitgenix cloud service to process affiliate redirects or aggregate click tracking.
-
-== Uninstall ==
-
-By default, uninstall keeps the affiliate-link records and analytics so deleting the plugin does not unexpectedly destroy campaign history.
-
-If the plugin's delete-data-on-uninstall option is enabled before uninstalling, the cleanup routine can remove plugin-owned affiliate link posts, related metadata/terms, options, transients, and the aggregate analytics table. Review backups and retention requirements before enabling destructive cleanup on a production site.
 
 == Support ==
 
@@ -342,15 +372,51 @@ Kitgenix Affiliate Link Manager is developed by Kitgenix and built on WordPress 
 
 == Upgrade Notice ==
 
+= 2.3.0 =
+Adds content scanning with bulk convert and undo, auto-linking, disclosures, product boxes and schema, geo/device rules, weighted A/B tests with conversion goals, and a content health dashboard. Front-end features stay off until you enable them; existing links behave as before.
+
 = 2.2.0 =
 Adds a block editor affiliate link picker and destination change history with one-click restore. Recommended for all sites.
 
 == Changelog ==
 
-= Version to be confirmed (date to be confirmed) =
+= 2.3.0 (8 December 2026) =
 
+* New: Content scanner. A new Content tab indexes published posts and pages in the background and lists every raw affiliate URL that isn't a managed link yet. It recognises Amazon (tagged and short links), Awin, CJ, ShareASale, Impact, Rakuten, ClickBank and eBay Partner Network, plus your own host patterns. Posts are re-indexed on save and the site is re-scanned weekly.
+* New: Bulk converter with undo. Select raw URLs, review the suggested names, and convert them into managed links (reusing an existing link with the same destination). The plugin then rewrites the URLs in every post that uses them and saves a revision of each post. Each batch appears under Recent Conversions with a one-click Undo, which restores the original URLs and trashes any created link that hasn't been clicked.
+* New: Keyword auto-linking. Add keywords to a link and their first mentions in posts link to it when the page is shown. Stored content is never changed. Limits per post and per keyword are configurable, along with post types, exclusions, case sensitivity and new-tab behaviour. Headings, existing links, code, buttons and elements marked `data-kitgenix-noautolink` are skipped.
+* New: Automatic affiliate disclosures. Add your disclosure at the top, bottom or both ends of posts that contain managed links, in a box, plain or italic style. Posts that already have a disclosure (shortcode, block or a matching phrase) are skipped. Includes an Affiliate Disclosure block, a `[kitgenix_affiliate_disclosure]` shortcode, and a compliance report (missing / auto-added / present) on the Content tab, REST API and WP-CLI.
+* New: Product boxes and comparison tables. Each link can store product details: title, description, price, currency, rating, image, button text, badge, pros, cons and specs. Fill them in by hand, or take a one-off snapshot from the destination page's Product structured data or Open Graph tags; the image is copied into the Media Library. Show them with the Affiliate Product Box and Affiliate Comparison Table blocks or the `[kitgenix_affiliate_product]` and `[kitgenix_affiliate_comparison]` shortcodes. No live merchant API is used.
+* New: Product and Review structured data (off by default). Adds Product JSON-LD, with an Offer and a Review including pros and cons, or an ItemList for several products. It is skipped on posts whose content already contains its own Product, Review or ItemList JSON-LD. A report lists posts with three or more affiliate links but no product schema.
+* New: Geo and device rules. Up to 25 per-link rules send visitors to a different destination by country (including `EU`), device (mobile, tablet, desktop) or operating system (iOS, Android, Windows, macOS, Linux, ChromeOS), before rotation. Countries come from Cloudflare's `CF-IPCountry` header, which is only trusted from Cloudflare IP ranges or behind Kitgenix Turnstile's trusted proxy, from server GeoIP variables, from a local `.mmdb` country database (GeoLite2, DB-IP Lite, IP2Location LITE), or from WooCommerce geolocation. No external lookup is made and the country is never stored.
+* New: Weighted split (A/B test) rotation mode, with a weight for the primary destination and an optional weight after each extra URL.
+* New: Conversion goals. Set a click ID parameter on a link to add an anonymous reference to outgoing clicks, then paste the token-protected postback URL into your network to count conversions and revenue. A pixel mode is included. Optional WooCommerce attribution counts paid orders when a link points to your own store.
+* New: Plain-language A/B winner report for rotated and geo-targeted links, on the link screen and the Insights tab, including whether the difference is statistically significant at 95% confidence.
+* New: Insights tab. A ranked worklist of the posts that most need attention covers broken, expired, disabled, warning and unchecked links; missing links; raw URLs; missing disclosures; missing schema; and falling affiliate clicks. Posts are weighted by the affiliate clicks they send. The tab also has summary tiles, a health trend chart with a table view, and the test results.
+* New: Content health email digest (daily or weekly, off by default) and a WordPress Dashboard widget.
+* New: Aggregate click attribution per referring post, used to rank the worklist. It records a daily count per post and link only.
+* New: REST routes for `/links/{id}/variants`, `/links/{id}/product/fetch`, `/content/scan`, `/content/raw-links`, `/content/convert`, `/content/conversions`, `/content/conversions/{batch}/undo`, `/insights/worklist`, `/insights/compliance`, `/insights/structured-data`, `/insights/health-trend` and the token-protected `/postback`.
+* New: WP-CLI `wp kitgenix-affiliate content` command (`scan`, `raw-links`, `convert`, `undo`, `conversions`, `worklist`, `compliance`, `digest`). Also new: `variants` and `fetch-product` link subcommands, and `--primary-weight`, `--geo-rules`, `--keywords` and `--click-id-param` options on `create` and `update`.
+* Improved: The Settings tab is now one form, with new cards for Disclosure & Compliance, Keyword Auto-linking, Content Scanning, Geo & Device Targeting, Conversion Tracking, Content Health and Structured Data.
+* Improved: The Content and Insights tabs load only when opened, so the Links tab stays fast on large sites.
+* Improved: Destination health checks now also check the destinations used by geo and device rules.
+* Improved: Resetting a link's clicks also resets its A/B test results.
+* Improved: CSV/JSON export and import include the new link fields: rotation weights, geo rules, click ID parameter, keywords and product details.
+* Improved: REST link updates only change the fields you send. Product details can be partly updated.
+* Improved: Destination History records changes made by the content converter as "Content scanner".
+* Improved: Declared compatibility with WooCommerce High-Performance Order Storage and the Cart and Checkout blocks.
+* Improved: Tested up to WordPress 7.2. The readme previously claimed WordPress 7.4, a version that does not exist yet, which the WordPress.org Plugin Check rejects. The "Tested up to" line is also removed from the main plugin file header, as Plugin Check now requires it to be declared only in `readme.txt`.
+* Fix: The block editor link picker's labels ("Affiliate link", search, status names, etc.) could never be translated, because `block-editor.js` passed the text domain as a variable, which translation tools cannot read. It now uses the literal text domain, so these strings are in the `.pot` and in WordPress.org language packs.
+* Fix: A previous version-bump pass had accidentally replaced every literal em dash ("—") in `DOCUMENTATION.md` with the version/date string. Restored (55 occurrences).
+* Dev: New filters: `kitgenix_affiliate_network_patterns`, `kitgenix_affiliate_scan_post_types`, `kitgenix_affiliate_autolink_should_run`, `kitgenix_affiliate_autolink_excluded`, `kitgenix_affiliate_autolink_html`, `kitgenix_affiliate_disclosure_should_insert`, `kitgenix_affiliate_disclosure_html`, `kitgenix_affiliate_disclosure_phrases`, `kitgenix_affiliate_product_box_html`, `kitgenix_affiliate_comparison_table_html`, `kitgenix_affiliate_product_button_text`, `kitgenix_affiliate_structured_data`, `kitgenix_affiliate_schema_report_min_links`, `kitgenix_affiliate_worklist_issue_types`, `kitgenix_affiliate_post_traffic_estimate`, `kitgenix_affiliate_pre_visitor_country`, `kitgenix_affiliate_visitor_country`, `kitgenix_affiliate_trust_cloudflare_country`, `kitgenix_affiliate_cloudflare_ip_ranges` and `kitgenix_affiliate_client_ip`. New action: `kitgenix_affiliate_conversion_recorded`.
+* Dev: New tables `{prefix}kitgenix_aff_variant_stats` and `{prefix}kitgenix_aff_post_clicks`, and new scheduled events `kitgenix_affiliate_content_scan`, `kitgenix_affiliate_content_rescan_weekly` and `kitgenix_affiliate_send_digest`. All are removed by deactivation or uninstall as appropriate.
+* Dev: Added a dependency-free MaxMind DB (`.mmdb`) reader supporting 24, 28 and 32-bit records and IPv4 and IPv6 trees. It reads with seeks, so the database is never loaded into memory.
 * Dev: Removed several unreferenced internal helper methods left over from earlier refactors (`Settings::get_delete_data_on_uninstall()`, `Health_Checks::get_health_code()`, `Event_Log::get_log_text()`, `Affiliate_Link_Post_Type::get_primary_group_slug()`, `Affiliate_Link_Post_Type::get_tag_slugs()`) that were no longer called anywhere in the plugin.
 * Dev: Removed an unused duplicate brand icon file (`assets/images/logos/kitgenix-white-favixon.svg`, a typo'd duplicate of `kitgenix-white-favicon.svg`) and stray macOS `.DS_Store` files.
+* Documentation: Updated the readme, `DOCUMENTATION.md` and the `.pot` translation template for the new features.
+* Dev: Reviewed with the official WordPress.org Plugin Check tool. Flagged lines are fixed, or annotated where the code is already safe (multi-line escaped admin output, prepared queries with array arguments, and the standard `DONOTCACHEPAGE` constants). Number field limits are now escaped too.
+* Dev: Release packages leave out development notes (`ROADMAP.md`, `DOCUMENTATION.md`, `YOUTUBE-SCRIPT.md`) through new `.distignore` and `.gitattributes` files.
+* Documentation: Reorganised the readme to fit WordPress.org's length limits. Settings are summarised under Installation, and the developer, data, security and uninstall details are now FAQ entries.
 
 = 2.2.0 (30 October 2026) =
 

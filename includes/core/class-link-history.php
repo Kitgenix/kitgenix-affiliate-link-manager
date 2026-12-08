@@ -46,7 +46,7 @@ final class Link_History {
      * @return string[]
      */
     private static function get_allowed_sources(): array {
-        return [ 'admin', 'rest', 'cli', 'import', 'duplicate', 'restore' ];
+        return [ 'admin', 'rest', 'cli', 'import', 'duplicate', 'restore', 'scanner' ];
     }
 
     /**
@@ -187,6 +187,7 @@ final class Link_History {
             'import'    => \__( 'Import', 'kitgenix-affiliate-link-manager' ),
             'duplicate' => \__( 'Duplicate', 'kitgenix-affiliate-link-manager' ),
             'restore'   => \__( 'Restore', 'kitgenix-affiliate-link-manager' ),
+            'scanner'   => \__( 'Content scanner', 'kitgenix-affiliate-link-manager' ),
         ];
 
         return $labels[ $source ] ?? \__( 'Unknown', 'kitgenix-affiliate-link-manager' );

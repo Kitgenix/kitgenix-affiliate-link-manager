@@ -25,7 +25,7 @@ final class Block_Editor {
             return;
         }
 
-        $ver      = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.2.0';
+        $ver      = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_VERSION' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_VERSION : '2.3.0';
         $base_dir = defined( 'KITGENIX_AFFILIATE_LINK_MANAGER_DIR' ) ? (string) KITGENIX_AFFILIATE_LINK_MANAGER_DIR : '';
         $js_file  = $base_dir ? $base_dir . 'assets/js/block-editor.js' : '';
         $css_file = $base_dir ? $base_dir . 'assets/css/block-editor.css' : '';

@@ -150,6 +150,131 @@ final class Rest_API {
 
         \register_rest_route(
             self::NAMESPACE,
+            '/links/(?P<id>\d+)/variants',
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [ __CLASS__, 'get_link_variants' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/links/(?P<id>\d+)/product/fetch',
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [ __CLASS__, 'fetch_link_product' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+                'args'                => [
+                    'overwrite' => [ 'type' => 'boolean', 'default' => false ],
+                    'sideload'  => [ 'type' => 'boolean', 'default' => true ],
+                ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/content/scan',
+            [
+                [
+                    'methods'             => \WP_REST_Server::READABLE,
+                    'callback'            => [ __CLASS__, 'get_content_scan' ],
+                    'permission_callback' => [ __CLASS__, 'permission_callback' ],
+                ],
+                [
+                    'methods'             => \WP_REST_Server::CREATABLE,
+                    'callback'            => [ __CLASS__, 'start_content_scan' ],
+                    'permission_callback' => [ __CLASS__, 'permission_callback' ],
+                ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/content/raw-links',
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [ __CLASS__, 'get_raw_links' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/content/convert',
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [ __CLASS__, 'convert_raw_links' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+                'args'                => [
+                    'urls'  => [ 'type' => 'array', 'required' => true, 'items' => [ 'type' => 'string' ] ],
+                    'names' => [ 'type' => 'object', 'default' => [] ],
+                ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/content/conversions',
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [ __CLASS__, 'get_conversion_batches' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/content/conversions/(?P<batch>[a-z0-9]+)/undo',
+            [
+                'methods'             => \WP_REST_Server::CREATABLE,
+                'callback'            => [ __CLASS__, 'undo_conversion_batch' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/insights/worklist',
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [ __CLASS__, 'get_worklist' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/insights/compliance',
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [ __CLASS__, 'get_compliance' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/insights/structured-data',
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [ __CLASS__, 'get_structured_data_report' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
+            '/insights/health-trend',
+            [
+                'methods'             => \WP_REST_Server::READABLE,
+                'callback'            => [ __CLASS__, 'get_health_trend' ],
+                'permission_callback' => [ __CLASS__, 'permission_callback' ],
+            ]
+        );
+
+        \register_rest_route(
+            self::NAMESPACE,
             '/links/(?P<id>\d+)/check-health',
             [
                 'methods'             => \WP_REST_Server::CREATABLE,
@@ -340,6 +465,21 @@ final class Rest_API {
             $data['clicks'] = $request->get_param( 'clicks' );
         }
 
+        // 2.3.0 optional fields: only passed on when the request includes them.
+        foreach ( [ 'rotation_weights', 'primary_weight', 'geo_rules', 'keywords', 'click_id_param' ] as $key ) {
+            if ( $request->has_param( $key ) ) {
+                $data[ $key ] = $request->get_param( $key );
+            }
+        }
+        if ( $request->has_param( 'product' ) && is_array( $request->get_param( 'product' ) ) ) {
+            $product = $request->get_param( 'product' );
+            // Partial updates: merge onto what is stored so unspecified fields are kept.
+            if ( $post_id > 0 ) {
+                $product = array_merge( Product_Display::get_product( $post_id ), $product );
+            }
+            $data['product'] = $product;
+        }
+
         return $data;
     }
 
@@ -512,5 +652,123 @@ final class Rest_API {
         }
 
         return new \WP_REST_Response( Affiliate_Link_Post_Type::import_links( $items, $match_existing ), 200 );
+    }
+
+    // ---------------------------------------------------------------------
+    // 2.3.0 endpoints
+    // ---------------------------------------------------------------------
+
+    public static function get_link_variants( \WP_REST_Request $request ) {
+        $link = self::get_link_from_request( $request );
+        if ( $link instanceof \WP_Error ) {
+            return $link;
+        }
+
+        $report = Variant_Stats::get_link_report( (int) $link->ID );
+
+        return new \WP_REST_Response(
+            [
+                'link_id'  => (int) $link->ID,
+                'days'     => Variant_Stats::REPORT_DAYS,
+                'variants' => $report,
+                'verdict'  => Variant_Stats::build_verdict( $report ),
+            ],
+            200
+        );
+    }
+
+    public static function fetch_link_product( \WP_REST_Request $request ) {
+        $link = self::get_link_from_request( $request );
+        if ( $link instanceof \WP_Error ) {
+            return $link;
+        }
+
+        $result = Product_Display::fetch_and_save(
+            (int) $link->ID,
+            (bool) $request->get_param( 'overwrite' ),
+            (bool) $request->get_param( 'sideload' ) && \current_user_can( 'upload_files' )
+        );
+        if ( $result instanceof \WP_Error ) {
+            $result->add_data( [ 'status' => 422 ] );
+            return $result;
+        }
+
+        return new \WP_REST_Response( [ 'link_id' => (int) $link->ID, 'product' => $result ], 200 );
+    }
+
+    public static function get_content_scan( \WP_REST_Request $request ) {
+        return new \WP_REST_Response(
+            [
+                'status'  => Content_Index::get_status(),
+                'summary' => Content_Index::get_summary(),
+            ],
+            200
+        );
+    }
+
+    public static function start_content_scan( \WP_REST_Request $request ) {
+        $status = Content_Index::start_scan( 10.0 );
+
+        return new \WP_REST_Response(
+            [
+                'status'  => $status,
+                'summary' => Content_Index::get_summary(),
+            ],
+            200
+        );
+    }
+
+    public static function get_raw_links( \WP_REST_Request $request ) {
+        return new \WP_REST_Response( [ 'items' => Content_Index::get_unmanaged_links() ], 200 );
+    }
+
+    public static function convert_raw_links( \WP_REST_Request $request ) {
+        $urls  = array_map( 'strval', (array) $request->get_param( 'urls' ) );
+        $names = array_map( 'sanitize_text_field', array_map( 'strval', (array) $request->get_param( 'names' ) ) );
+
+        $result = Content_Index::convert( $urls, $names );
+        if ( $result instanceof \WP_Error ) {
+            $result->add_data( [ 'status' => 400 ] );
+            return $result;
+        }
+
+        return new \WP_REST_Response( $result, 200 );
+    }
+
+    public static function get_conversion_batches( \WP_REST_Request $request ) {
+        return new \WP_REST_Response( [ 'items' => array_reverse( Content_Index::get_batches() ) ], 200 );
+    }
+
+    public static function undo_conversion_batch( \WP_REST_Request $request ) {
+        $result = Content_Index::undo( (string) $request->get_param( 'batch' ) );
+        if ( $result instanceof \WP_Error ) {
+            $result->add_data( [ 'status' => 404 ] );
+            return $result;
+        }
+
+        return new \WP_REST_Response( $result, 200 );
+    }
+
+    public static function get_worklist( \WP_REST_Request $request ) {
+        return new \WP_REST_Response(
+            [
+                'overview' => Insights::get_overview(),
+                'items'    => Insights::get_worklist(),
+            ],
+            200
+        );
+    }
+
+    public static function get_compliance( \WP_REST_Request $request ) {
+        return new \WP_REST_Response( [ 'items' => Disclosure::get_compliance_report( ! \rest_sanitize_boolean( $request->get_param( 'all' ) ?? false ) ) ], 200 );
+    }
+
+    public static function get_structured_data_report( \WP_REST_Request $request ) {
+        return new \WP_REST_Response( [ 'items' => Product_Display::get_missing_schema_report() ], 200 );
+    }
+
+    public static function get_health_trend( \WP_REST_Request $request ) {
+        $days = max( 1, min( Insights::TREND_DAYS, (int) ( $request->get_param( 'days' ) ?: 30 ) ) );
+        return new \WP_REST_Response( [ 'days' => $days, 'items' => Insights::get_trend( $days ) ], 200 );
     }
 }

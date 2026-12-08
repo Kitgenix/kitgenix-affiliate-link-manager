@@ -25,6 +25,20 @@ if ( ! $kitgenix_affiliate_should_delete_data && function_exists( 'get_site_opti
 }
 
 if ( $kitgenix_affiliate_should_delete_data ) {
+	// 2.3.0 data: destination-test and per-post click tables, the postback secret and the
+	// content conversion (undo) history.
+	$kitgenix_affiliate_delete_feature_data_for_current_site = static function (): void {
+		global $wpdb;
+		if ( isset( $wpdb ) && is_object( $wpdb ) && isset( $wpdb->prefix ) ) {
+			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}kitgenix_aff_variant_stats" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}kitgenix_aff_post_clicks" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
+		}
+		delete_option( 'kitgenix_affiliate_link_manager_variant_db_version' );
+		delete_option( 'kitgenix_affiliate_link_manager_post_clicks_db_version' );
+		delete_option( 'kitgenix_affiliate_link_manager_postback_token' );
+		delete_option( 'kitgenix_affiliate_link_manager_conversions' );
+	};
+
 	$kitgenix_affiliate_delete_links_for_current_site = static function (): void {
 		$post_type = 'kitgenix_aff_link';
 
@@ -62,6 +76,7 @@ if ( $kitgenix_affiliate_should_delete_data ) {
 				if ( isset( $wpdb ) && is_object( $wpdb ) && isset( $wpdb->prefix ) ) {
 					$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}kitgenix_aff_click_stats" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
 				}
+				$kitgenix_affiliate_delete_feature_data_for_current_site();
 				delete_option( 'kitgenix_affiliate_link_manager_total_clicks' );
 				restore_current_blog();
 			}
@@ -72,6 +87,7 @@ if ( $kitgenix_affiliate_should_delete_data ) {
 		if ( isset( $wpdb ) && is_object( $wpdb ) && isset( $wpdb->prefix ) ) {
 			$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}kitgenix_aff_click_stats" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
 		}
+		$kitgenix_affiliate_delete_feature_data_for_current_site();
 	}
 }
 
@@ -90,6 +106,21 @@ $kitgenix_affiliate_delete_site_data_for_current_site = static function (): void
 	delete_transient( 'kitgenix_affiliate_link_manager_do_activation_redirect' );
 	delete_transient( 'kitgenix_affiliate_link_manager_do_rewrite_flush' );
 	delete_transient( 'kitgenix_affiliate_link_manager_overview_snapshot' );
+
+	// 2.3.0: content index, health trend, keyword map and caches. The content index lives in
+	// post meta on your posts; it is rebuilt by the next scan if the plugin is reinstalled.
+	delete_option( 'kitgenix_affiliate_link_manager_health_trend' );
+	delete_option( 'kitgenix_affiliate_link_manager_scan_cursor' );
+	delete_option( 'kitgenix_affiliate_link_manager_scan_status' );
+	delete_option( 'kitgenix_affiliate_link_manager_keyword_map' );
+	delete_transient( 'kitgenix_affiliate_link_manager_worklist' );
+	delete_post_meta_by_key( '_kitgenix_aff_index' );
+	delete_post_meta_by_key( '_kitgenix_aff_has_links' );
+	delete_post_meta_by_key( '_kitgenix_aff_raw_count' );
+
+	foreach ( [ 'kitgenix_affiliate_content_scan', 'kitgenix_affiliate_content_rescan_weekly', 'kitgenix_affiliate_send_digest' ] as $kitgenix_affiliate_hook ) {
+		wp_clear_scheduled_hook( $kitgenix_affiliate_hook );
+	}
 };
 
 if ( is_multisite() && function_exists( 'get_sites' ) && function_exists( 'switch_to_blog' ) ) {

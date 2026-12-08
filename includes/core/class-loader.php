@@ -8,11 +8,19 @@ class Loader {
     public static function init(): void {
         Affiliate_Link_Post_Type::init();
         Analytics::init();
+        Variant_Stats::init();
+        Post_Click_Stats::init();
+        Conversion_Tracking::init();
         Redirector::init();
         Health_Checks::init();
         Event_Log::init();
         Rest_API::init();
         Block_Editor::init();
+        Content_Index::init();
+        Auto_Linker::init();
+        Disclosure::init();
+        Product_Display::init();
+        Insights::init();
 
         if ( class_exists( __NAMESPACE__ . '\\CLI_Command' ) ) {
             CLI_Command::init();
